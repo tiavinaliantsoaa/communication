@@ -35,6 +35,8 @@ class ParentCompteTest extends TestCase
         $this->get(route('ecole.etudiants.index'))
             ->assertOk()
             ->assertSee('Créer un compte parent')
+            ->assertSee('id="etudiant-email"', false)
+            ->assertSee('id="etudiant-password"', false)
             ->assertSee('Générer un mot de passe')
             ->assertSee('Copier le mot de passe')
             ->assertSee('Nom parent');
@@ -49,6 +51,8 @@ class ParentCompteTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
         ])->assertRedirect(route('ecole.etudiants.index'));
 
@@ -67,17 +71,21 @@ class ParentCompteTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Claire',
             'nom' => 'Andiva',
+            'email' => 'claire@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b1->id,
             'creer_compte_parent' => '1',
             'parent_nom' => 'Marie Andiva',
             'parent_email' => 'parent@example.test',
             'parent_password' => 'Secret12345',
         ])->assertRedirect(route('ecole.etudiants.index'))
-            ->assertSessionHas('success', 'Étudiant ajouté. Compte parent créé.');
+            ->assertSessionHas('success', 'Étudiant ajouté. Compte étudiant créé. Compte parent créé.');
 
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Mialy',
             'nom' => 'Rasoanaivo',
+            'email' => 'mialy@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b2->id,
         ])->assertRedirect();
 
@@ -187,6 +195,8 @@ class ParentCompteTest extends TestCase
             $this->post(route('ecole.etudiants.store'), [
                 'prenom' => 'Claire',
                 'nom' => 'Andiva',
+                'email' => 'claire.heures@example.test',
+                'password' => 'Secret12345',
                 'ecole_groupe_id' => $b1->id,
                 'creer_compte_parent' => '1',
                 'parent_nom' => 'Marie Andiva',
@@ -196,6 +206,8 @@ class ParentCompteTest extends TestCase
             $this->post(route('ecole.etudiants.store'), [
                 'prenom' => 'Mialy',
                 'nom' => 'Rasoanaivo',
+                'email' => 'mialy.heures@example.test',
+                'password' => 'Secret12345',
                 'ecole_groupe_id' => $b2->id,
             ])->assertRedirect();
 
@@ -257,15 +269,19 @@ class ParentCompteTest extends TestCase
         $this->post(route('ecole.etudiants.store'), $compte + [
             'prenom' => 'Claire',
             'nom' => 'Andiva',
+            'email' => 'claire.parent@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
-        ])->assertSessionHas('success', 'Étudiant ajouté. Compte parent créé.');
+        ])->assertSessionHas('success', 'Étudiant ajouté. Compte étudiant créé. Compte parent créé.');
 
         $this->post(route('ecole.etudiants.store'), array_merge($compte, [
             'prenom' => 'Lova',
             'nom' => 'Andiva',
+            'email' => 'lova.parent@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
             'parent_password' => 'AutreMotDePasse1',
-        ]))->assertSessionHas('success', 'Étudiant ajouté. Compte parent associé.');
+        ]))->assertSessionHas('success', 'Étudiant ajouté. Compte étudiant créé. Compte parent associé.');
 
         $parent = User::query()->where('role', 'parent')->get();
         $this->assertCount(1, $parent);
@@ -283,6 +299,8 @@ class ParentCompteTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Claire',
             'nom' => 'Andiva',
+            'email' => 'claire.rejet@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
             'creer_compte_parent' => '1',
             'parent_nom' => 'Marie Andiva',

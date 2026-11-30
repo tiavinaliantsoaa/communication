@@ -92,6 +92,11 @@ class User extends Authenticatable
         return $this->hasOne(EcoleEnseignant::class, 'user_id');
     }
 
+    public function ficheEtudiant(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(EcoleEtudiant::class, 'user_id');
+    }
+
     /**
      * Department whose data this session can see.
      * Super admins can switch; everyone else stays on their assignment.

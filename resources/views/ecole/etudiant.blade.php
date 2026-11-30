@@ -25,7 +25,7 @@
 
 @section('content')
 <div class="mb-4">
-    @if(auth()->user()?->isParent())
+    @if(auth()->user()?->isParent() || auth()->user()?->isEtudiant())
         <a href="{{ route('ecole.dashboard') }}" class="text-sm font-medium text-escm-primary hover:text-escm-primary-dark">Retour au dashboard</a>
     @else
         <a href="{{ $groupe ? route('ecole.groupes.show', $groupe) : route('ecole.groupes.index') }}" class="text-sm font-medium text-escm-primary hover:text-escm-primary-dark">Retour au groupe</a>

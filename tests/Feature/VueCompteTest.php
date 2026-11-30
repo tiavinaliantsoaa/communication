@@ -73,6 +73,8 @@ class VueCompteTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.vue@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b1->id,
             'creer_compte_parent' => '1',
             'parent_nom' => 'Maman Aina',

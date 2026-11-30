@@ -97,8 +97,8 @@
         @if($enseignantVu)
             <a href="{{ $lienEmploi }}" class="text-sm font-medium text-escm-primary hover:text-escm-primary-dark">Voir l’emploi du temps de {{ $enseignantVu->nom_complet }}</a>
         @elseif($groupe)
-            <a href="{{ $lienEmploi ?? route('ecole.emplois.index', ['groupe' => $groupe->id]) }}" class="text-sm font-medium text-escm-primary hover:text-escm-primary-dark">{{ auth()->user()?->isParent() || \App\Support\VueCompte::current() ? 'Voir l’emploi du temps de '.$groupe->nom : 'Gérer l’emploi du temps de '.$groupe->nom }}</a>
-        @elseif(! auth()->user()?->isParent())
+            <a href="{{ $lienEmploi ?? route('ecole.emplois.index', ['groupe' => $groupe->id]) }}" class="text-sm font-medium text-escm-primary hover:text-escm-primary-dark">{{ auth()->user()?->isParent() || auth()->user()?->isEtudiant() || \App\Support\VueCompte::current() ? 'Voir l’emploi du temps de '.$groupe->nom : 'Gérer l’emploi du temps de '.$groupe->nom }}</a>
+        @elseif(! auth()->user()?->isParent() && ! auth()->user()?->isEtudiant())
             <a href="{{ route('ecole.groupes.index') }}" class="text-sm font-medium text-escm-primary hover:text-escm-primary-dark">Créer un groupe</a>
         @endif
     </div>

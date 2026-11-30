@@ -13,7 +13,7 @@ class ParentScope implements Scope
     public function apply(Builder $builder, Model $model): void
     {
         $user = auth()->user();
-        if (! $user || $user->role !== 'parent') {
+        if (! $user || (! $user->isParent() && ! $user->isEtudiant())) {
             return;
         }
 
@@ -49,11 +49,7 @@ class ParentScope implements Scope
      */
     private function eleveIds(User $user): array
     {
-        return DB::table('ecole_etudiants')
-            ->join('ecole_groupes', 'ecole_groupes.id', '=', 'ecole_etudiants.ecole_groupe_id')
-            ->where('ecole_etudiants.parent_user_id', $user->id)
-            ->where('ecole_etudiants.departement_id', $user->currentDepartementId())
-            ->where('ecole_groupes.annee_universitaire', AnneeUniversitaire::selected())
+        return $this->fichesDuCompte($user)
             ->pluck('ecole_etudiants.id')
             ->map(fn ($id) => (int) $id)
             ->all();
@@ -64,15 +60,22 @@ class ParentScope implements Scope
      */
     private function groupeIds(User $user): array
     {
-        return DB::table('ecole_etudiants')
-            ->join('ecole_groupes', 'ecole_groupes.id', '=', 'ecole_etudiants.ecole_groupe_id')
-            ->where('ecole_etudiants.parent_user_id', $user->id)
-            ->where('ecole_etudiants.departement_id', $user->currentDepartementId())
-            ->where('ecole_groupes.annee_universitaire', AnneeUniversitaire::selected())
+        return $this->fichesDuCompte($user)
             ->pluck('ecole_etudiants.ecole_groupe_id')
             ->map(fn ($id) => (int) $id)
             ->unique()
             ->values()
             ->all();
+    }
+
+    private function fichesDuCompte(User $user)
+    {
+        $colonne = $user->isEtudiant() ? 'ecole_etudiants.user_id' : 'ecole_etudiants.parent_user_id';
+
+        return DB::table('ecole_etudiants')
+            ->join('ecole_groupes', 'ecole_groupes.id', '=', 'ecole_etudiants.ecole_groupe_id')
+            ->where($colonne, $user->id)
+            ->where('ecole_etudiants.departement_id', $user->currentDepartementId())
+            ->where('ecole_groupes.annee_universitaire', AnneeUniversitaire::selected());
     }
 }

@@ -39,6 +39,8 @@ class PresenceEnseignantTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Claire',
             'nom' => 'Andiva',
+            'email' => 'claire.presence@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
             'creer_compte_parent' => '1',
             'parent_nom' => 'Marie Andiva',

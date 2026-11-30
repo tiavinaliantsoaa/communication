@@ -26,6 +26,7 @@ class EcoleEtudiant extends Model
         'matricule',
         'domicile',
         'parent_user_id',
+        'user_id',
     ];
 
     protected $casts = [
@@ -52,6 +53,11 @@ class EcoleEtudiant extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'parent_user_id');
+    }
+
+    public function compte(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function inscriptionLabel(): string

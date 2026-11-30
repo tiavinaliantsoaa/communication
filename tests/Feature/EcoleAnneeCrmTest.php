@@ -106,6 +106,8 @@ class EcoleAnneeCrmTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.crm@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
             'crm_candidate_id' => $prospect->id,
         ])->assertNotFound();
@@ -113,6 +115,8 @@ class EcoleAnneeCrmTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.crm@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
             'crm_candidate_id' => $inscrit->id,
         ])->assertRedirect(route('ecole.etudiants.index'));
@@ -143,6 +147,8 @@ class EcoleAnneeCrmTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.crm@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
             'crm_candidate_id' => $inscrit->id,
         ])->assertSessionHasErrors('crm_candidate_id');
@@ -172,6 +178,8 @@ class EcoleAnneeCrmTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.crm@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $futur->id,
             'crm_candidate_id' => $inscrit->id,
         ])->assertRedirect(route('ecole.etudiants.index'));

@@ -16,6 +16,9 @@
                       q: '',
                       prenom: @js(old('prenom', '')),
                       nom: @js(old('nom', '')),
+                      email: @js(old('email', '')),
+                      motDePasse: @js(old('password', '')),
+                      copieCompte: false,
                       selectedId: @js((string) old('crm_candidate_id', '')),
                       open: false,
                       results: [],
@@ -45,7 +48,26 @@
                           this.q = item.label;
                           this.prenom = item.prenom;
                           this.nom = item.nom;
+                          if (item.email) {
+                              this.email = item.email;
+                          }
                           this.open = false;
+                      },
+                      genererCompte() {
+                          const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+                          const bytes = new Uint8Array(12);
+                          crypto.getRandomValues(bytes);
+                          this.motDePasse = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+                          this.copieCompte = false;
+                      },
+                      async copierCompte() {
+                          try {
+                              await navigator.clipboard.writeText(this.motDePasse);
+                              this.copieCompte = true;
+                              setTimeout(() => { this.copieCompte = false; }, 2000);
+                          } catch (e) {
+                              this.copieCompte = false;
+                          }
                       },
                       onType() {
                           this.selectedId = '';
@@ -98,6 +120,18 @@
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Nom</label>
                     <input type="text" name="nom" x-model="nom" required maxlength="100" class="{{ $input }}">
                     @error('nom')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="etudiant-email" class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+                    <input id="etudiant-email" type="email" name="email" x-model="email" required maxlength="255" autocomplete="off" class="{{ $input }}">
+                    <p class="mt-1 text-xs text-slate-500">Identifiant de connexion de l’étudiant sur la plateforme.</p>
+                    @error('email')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="etudiant-password" class="block text-sm font-medium text-slate-700 mb-1.5">Mot de passe</label>
+                    <input id="etudiant-password" type="text" name="password" x-model="motDePasse" required minlength="8" maxlength="100" autocomplete="new-password" class="{{ $input }}">
+                    <button type="button" @click="motDePasse ? copierCompte() : genererCompte()" class="mt-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" x-text="motDePasse ? (copieCompte ? 'Mot de passe copié' : 'Copier le mot de passe') : 'Générer un mot de passe'">Générer un mot de passe</button>
+                    @error('password')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Groupe</label>

@@ -48,12 +48,16 @@ class EcoleDashboardTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.dash@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b1->id,
         ])->assertRedirect(route('ecole.etudiants.index'));
 
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Mialy',
             'nom' => 'Rasoanaivo',
+            'email' => 'mialy.dash@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b2->id,
         ])->assertRedirect();
 
@@ -189,11 +193,15 @@ class EcoleDashboardTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Aina',
             'nom' => 'Rabe',
+            'email' => 'aina.groupe@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b1->id,
         ])->assertRedirect();
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Mialy',
             'nom' => 'Rakoto',
+            'email' => 'mialy.groupe@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $b2->id,
         ])->assertRedirect();
 
@@ -264,6 +272,8 @@ class EcoleDashboardTest extends TestCase
         $this->post(route('ecole.etudiants.store'), [
             'prenom' => 'Claire',
             'nom' => 'Andiva',
+            'email' => 'claire.fiche@example.test',
+            'password' => 'Secret12345',
             'ecole_groupe_id' => $groupe->id,
         ])->assertRedirect();
         $etudiant = $groupe->etudiants()->where('prenom', 'Claire')->firstOrFail();
@@ -350,8 +360,8 @@ class EcoleDashboardTest extends TestCase
 
         $this->post(route('ecole.groupes.store'), ['nom' => 'B1'])->assertRedirect();
         $groupe = EcoleGroupe::query()->where('nom', 'B1')->firstOrFail();
-        $this->post(route('ecole.etudiants.store'), ['prenom' => 'Aina', 'nom' => 'Rabe', 'ecole_groupe_id' => $groupe->id]);
-        $this->post(route('ecole.etudiants.store'), ['prenom' => 'Mialy', 'nom' => 'Rasoanaivo', 'ecole_groupe_id' => $groupe->id]);
+        $this->post(route('ecole.etudiants.store'), ['prenom' => 'Aina', 'nom' => 'Rabe', 'email' => 'aina.salle@example.test', 'password' => 'Secret12345', 'ecole_groupe_id' => $groupe->id]);
+        $this->post(route('ecole.etudiants.store'), ['prenom' => 'Mialy', 'nom' => 'Rasoanaivo', 'email' => 'mialy.salle@example.test', 'password' => 'Secret12345', 'ecole_groupe_id' => $groupe->id]);
         $this->post(route('ecole.matieres.store'), ['nom' => 'COM']);
         $this->post(route('ecole.enseignants.store'), ['prenom' => 'Hery', 'nom' => 'Rakoto']);
 

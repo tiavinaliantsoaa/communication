@@ -65,7 +65,7 @@ class EcoleController extends Controller
             return $this->rendreDashboard($request, $request->user()->ficheEnseignant ?? new EcoleEnseignant);
         }
         if ($request->user()?->isEtudiant()) {
-            return $this->rendreDashboard($request, null, collect([new EcoleEtudiant]));
+            return $this->rendreDashboard($request, null, EcoleEtudiant::query()->orderBy('nom')->orderBy('prenom')->get());
         }
 
         $vue = VueCompte::current();
@@ -146,12 +146,13 @@ class EcoleController extends Controller
             ->orderBy('nom')
             ->orderBy('prenom')
             ->limit(12)
-            ->get(['id', 'prenom', 'nom', 'programme', 'telephone']);
+            ->get(['id', 'prenom', 'nom', 'programme', 'telephone', 'email']);
 
         return response()->json($candidates->map(fn (CrmCandidate $candidate) => [
             'id' => $candidate->id,
             'prenom' => $candidate->prenom,
             'nom' => $candidate->nom,
+            'email' => $candidate->email,
             'label' => $candidate->full_name,
             'programme' => $candidate->programme,
         ])->values());
@@ -163,6 +164,8 @@ class EcoleController extends Controller
         $data = $request->validate([
             'prenom' => ['required', 'string', 'max:100'],
             'nom' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'max:100'],
             'ecole_groupe_id' => ['required', 'integer'],
             'crm_candidate_id' => ['nullable', 'integer'],
             'creer_compte_parent' => ['nullable', 'boolean'],
@@ -172,6 +175,10 @@ class EcoleController extends Controller
         ], [
             'prenom.required' => 'Le prénom est obligatoire.',
             'nom.required' => 'Le nom est obligatoire.',
+            'email.required' => 'L’email de l’étudiant est obligatoire.',
+            'email.email' => 'L’email de l’étudiant n’est pas valide.',
+            'password.required' => 'Le mot de passe de l’étudiant est obligatoire.',
+            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
             'ecole_groupe_id.required' => 'Choisissez un groupe.',
             'parent_nom.required' => 'Le nom du parent est obligatoire.',
             'parent_email.required' => 'L’email du parent est obligatoire.',
@@ -179,6 +186,12 @@ class EcoleController extends Controller
             'parent_password.required' => 'Le mot de passe du parent est obligatoire.',
             'parent_password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
         ]);
+
+        if ($compteParent && mb_strtolower(trim((string) $data['parent_email'])) === mb_strtolower(trim((string) $data['email']))) {
+            throw ValidationException::withMessages([
+                'parent_email' => 'L’email du parent doit être différent de celui de l’étudiant.',
+            ]);
+        }
 
         $groupe = EcoleGroupe::findOrFail($data['ecole_groupe_id']);
         $candidate = null;
@@ -199,18 +212,21 @@ class EcoleController extends Controller
         }
 
         $compteCree = false;
-        $etudiant = DB::transaction(function () use ($request, $data, $groupe, $candidate, $compteParent, &$compteCree) {
+        $compteEtudiantCree = false;
+        $etudiant = DB::transaction(function () use ($request, $data, $groupe, $candidate, $compteParent, &$compteCree, &$compteEtudiantCree) {
+            $compte = $this->compteEtudiant($request, $data, $compteEtudiantCree);
             $parent = $compteParent ? $this->compteParent($request, $data, $compteCree) : null;
 
             return EcoleEtudiant::create([
                 'ecole_groupe_id' => $groupe->id,
                 'crm_candidate_id' => $candidate?->id,
+                'user_id' => $compte->id,
                 'parent_user_id' => $parent?->id,
                 'prenom' => trim($data['prenom']),
                 'nom' => trim($data['nom']),
                 'palier' => $candidate ? $this->vide($candidate->niveau_etudes ?: $candidate->programme) : null,
                 'date_naissance' => $candidate?->date_naissance,
-                'email' => $candidate ? $this->vide($candidate->email) : null,
+                'email' => mb_strtolower(trim($data['email'])),
                 'domicile' => $candidate ? $this->vide($candidate->adresse) : null,
             ]);
         });
@@ -228,12 +244,11 @@ class EcoleController extends Controller
             $candidate->touchInteraction();
         }
 
-        $message = 'Étudiant ajouté.';
+        $morceaux = ['Étudiant ajouté.', $compteEtudiantCree ? 'Compte étudiant créé.' : 'Compte étudiant associé.'];
         if ($compteParent) {
-            $message = $compteCree
-                ? 'Étudiant ajouté. Compte parent créé.'
-                : 'Étudiant ajouté. Compte parent associé.';
+            $morceaux[] = $compteCree ? 'Compte parent créé.' : 'Compte parent associé.';
         }
+        $message = implode(' ', $morceaux);
 
         return redirect()->route('ecole.etudiants.index')->with('success', $message);
     }
@@ -243,7 +258,15 @@ class EcoleController extends Controller
         $groupeNom = $etudiant->groupe?->nom;
         $phrase = $groupeNom ? $etudiant->inscriptionLabel() : null;
         $candidateId = $etudiant->crm_candidate_id;
+        $compteId = $etudiant->user_id;
         $etudiant->delete();
+
+        if ($compteId && ! EcoleEtudiant::withoutGlobalScopes(['departement', 'annee', 'parent'])->where('user_id', $compteId)->exists()) {
+            $compte = User::query()->find($compteId);
+            if ($compte?->isEtudiant()) {
+                $compte->delete();
+            }
+        }
 
         if ($candidateId && $phrase && $groupeNom) {
             $encoreInscrit = EcoleEtudiant::withoutGlobalScopes(['departement', 'annee'])
@@ -1507,6 +1530,62 @@ class EcoleController extends Controller
         $value = trim((string) $value);
 
         return $value === '' ? null : $value;
+    }
+
+    private function compteEtudiant(Request $request, array $data, bool &$cree): User
+    {
+        $departementId = $request->user()->currentDepartementId();
+        if (! $departementId) {
+            throw ValidationException::withMessages([
+                'email' => 'Choisissez le département pédagogique avant de créer un compte étudiant.',
+            ]);
+        }
+
+        $email = mb_strtolower(trim($data['email']));
+        $existant = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
+        $dejaCetteAnnee = $existant && EcoleEtudiant::withoutGlobalScopes(['departement', 'annee'])
+            ->where('user_id', $existant->id)
+            ->whereHas('groupe', function ($query) {
+                $query->withoutGlobalScopes(['departement', 'annee'])
+                    ->where('annee_universitaire', AnneeUniversitaire::selected());
+            })
+            ->exists();
+
+        if ($existant && (! $existant->isEtudiant() || (int) $existant->departement_id !== (int) $departementId || $dejaCetteAnnee)) {
+            throw ValidationException::withMessages([
+                'email' => 'Cet email est déjà utilisé par un autre compte.',
+            ]);
+        }
+
+        $nom = trim($data['prenom'].' '.$data['nom']);
+        if ($existant) {
+            $existant->forceFill([
+                'name' => $nom,
+                'password' => $data['password'],
+            ])->save();
+            $user = $existant;
+            $cree = false;
+        } else {
+            $user = User::create([
+                'name' => $nom,
+                'email' => $email,
+                'password' => $data['password'],
+                'role' => 'etudiant',
+                'departement_id' => $departementId,
+            ]);
+            $cree = true;
+        }
+
+        $permissionId = Permission::query()->where('key', 'ecole.view')->value('id');
+        if (! $permissionId) {
+            Permission::syncCatalog();
+            $permissionId = Permission::query()->where('key', 'ecole.view')->value('id');
+        }
+        if ($permissionId) {
+            $user->permissions()->syncWithoutDetaching([$permissionId]);
+        }
+
+        return $user;
     }
 
     private function compteParent(Request $request, array $data, bool &$cree): User
