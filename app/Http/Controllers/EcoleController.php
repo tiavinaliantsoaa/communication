@@ -117,6 +117,72 @@ class EcoleController extends Controller
             ->with('success', 'Mot de passe de '.$enseignant->nom_complet.' réinitialisé.');
     }
 
+    public function compteParents(Request $request)
+    {
+        return view('ecole.compte-parents', [
+            'title' => 'Compte parents',
+            'subtitle' => 'Gestion École — '.AnneeUniversitaire::selected(),
+            'parents' => $this->parentsDuDepartement($request),
+        ]);
+    }
+
+    public function updateCompteParent(Request $request, User $parent)
+    {
+        $this->autoriserCompteParent($request, $parent);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:255'],
+            'password' => ['nullable', 'string', 'min:8', 'max:100'],
+        ], [
+            'name.required' => 'Le nom du parent est obligatoire.',
+            'email.required' => 'L’email du parent est obligatoire.',
+            'email.email' => 'L’email du parent n’est pas valide.',
+            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+        ]);
+
+        $email = mb_strtolower(trim($data['email']));
+        $doublon = User::query()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->whereKeyNot($parent->id)
+            ->exists();
+        if ($doublon) {
+            throw ValidationException::withMessages([
+                'email' => 'Cet email est déjà utilisé par un autre compte.',
+            ]);
+        }
+
+        $valeurs = [
+            'name' => trim($data['name']),
+            'email' => $email,
+        ];
+        if (filled($data['password'] ?? null)) {
+            $valeurs['password'] = $data['password'];
+        }
+        $parent->forceFill($valeurs)->save();
+
+        return redirect()
+            ->route('ecole.compte-parents')
+            ->with('success', 'Compte de '.$parent->name.' mis à jour.');
+    }
+
+    public function destroyCompteParent(Request $request, User $parent)
+    {
+        $this->autoriserCompteParent($request, $parent);
+        $nom = $parent->name;
+        $vue = VueCompte::current();
+        if ($vue && $vue['type'] === 'parent' && $vue['id'] === (int) $parent->id) {
+            VueCompte::oublier();
+        }
+        EcoleEtudiant::withoutGlobalScopes(['departement', 'annee', 'parent'])
+            ->where('parent_user_id', $parent->id)
+            ->update(['parent_user_id' => null]);
+        $parent->delete();
+
+        return redirect()
+            ->route('ecole.compte-parents')
+            ->with('success', 'Compte de '.$nom.' supprimé.');
+    }
+
     public function etudiants(Request $request)
     {
         $this->bootPeriode($request);
@@ -1530,6 +1596,32 @@ class EcoleController extends Controller
         $value = trim((string) $value);
 
         return $value === '' ? null : $value;
+    }
+
+    private function parentsDuDepartement(Request $request)
+    {
+        return User::query()
+            ->where('role', 'parent')
+            ->when($request->user()->restrictsDepartementData(), function ($query) use ($request) {
+                $query->where('departement_id', $request->user()->currentDepartementId());
+            })
+            ->with(['enfants' => function ($query) {
+                $query->withoutGlobalScope('annee')
+                    ->with(['groupe' => fn ($groupe) => $groupe->withoutGlobalScopes(['annee', 'departement'])])
+                    ->orderBy('nom')
+                    ->orderBy('prenom');
+            }])
+            ->orderBy('name')
+            ->get();
+    }
+
+    private function autoriserCompteParent(Request $request, User $parent): void
+    {
+        abort_unless($parent->isParent(), 404);
+        $user = $request->user();
+        if ($user->restrictsDepartementData()) {
+            abort_unless((int) $parent->departement_id === (int) $user->currentDepartementId(), 404);
+        }
     }
 
     private function compteEtudiant(Request $request, array $data, bool &$cree): User

@@ -106,6 +106,9 @@ Route::middleware(['auth', 'departement.menu', 'compte.ecole'])->group(function 
         Route::delete('/matieres/{matiere}', [EcoleController::class, 'destroyMatiere'])->name('matieres.destroy');
         Route::get('/compte-enseignant', [EcoleController::class, 'compteEnseignant'])->name('compte-enseignant');
         Route::post('/compte-enseignant/{enseignant}/mot-de-passe', [EcoleController::class, 'reinitialiserMotDePasseEnseignant'])->name('compte-enseignant.password');
+        Route::get('/compte-parents', [EcoleController::class, 'compteParents'])->name('compte-parents');
+        Route::put('/compte-parents/{parent}', [EcoleController::class, 'updateCompteParent'])->name('compte-parents.update');
+        Route::delete('/compte-parents/{parent}', [EcoleController::class, 'destroyCompteParent'])->name('compte-parents.destroy');
         Route::get('/enseignants', [EcoleController::class, 'enseignants'])->name('enseignants.index');
         Route::post('/enseignants', [EcoleController::class, 'storeEnseignant'])->name('enseignants.store');
         Route::delete('/enseignants/{enseignant}', [EcoleController::class, 'destroyEnseignant'])->name('enseignants.destroy');
