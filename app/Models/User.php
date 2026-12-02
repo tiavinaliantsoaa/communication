@@ -45,6 +45,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'must_change_password' => 'boolean',
     ];
 
     public function permissions(): BelongsToMany
@@ -85,6 +86,11 @@ class User extends Authenticatable
     public function isCompteEcole(): bool
     {
         return $this->isParent() || $this->isEnseignant() || $this->isEtudiant();
+    }
+
+    public function doitChangerMotDePasse(): bool
+    {
+        return $this->isCompteEcole() && (bool) $this->must_change_password;
     }
 
     public function ficheEnseignant(): \Illuminate\Database\Eloquent\Relations\HasOne
@@ -372,6 +378,12 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        static::creating(function (User $user) {
+            if (in_array($user->role, ['etudiant', 'parent', 'enseignant'], true)) {
+                $user->must_change_password = true;
+            }
+        });
+
         static::deleting(function (User $user) {
             if ($user->avatar_path) {
                 Storage::disk('public')->delete($user->avatar_path);

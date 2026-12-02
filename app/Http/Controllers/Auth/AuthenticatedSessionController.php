@@ -33,6 +33,10 @@ class AuthenticatedSessionController extends Controller
             AnneeUniversitaire::select(AnneeUniversitaire::current());
         }
 
+        if ($request->user()?->doitChangerMotDePasse()) {
+            return redirect()->route('password.premiere');
+        }
+
         return redirect()->intended(auth()->user()->homeUrl());
     }
 

@@ -72,7 +72,8 @@ class PresenceEnseignantTest extends TestCase
         $this->post('/login', [
             'email' => 'lorem@example.test',
             'password' => 'Secret12345',
-        ])->assertRedirect(route('ecole.dashboard'));
+        ])->assertRedirect(route('password.premiere'));
+        $this->choisirMotDePasse('Secret12345');
 
         Carbon::setTestNow(Carbon::parse('2026-11-26 10:00:00'));
         try {
@@ -103,7 +104,8 @@ class PresenceEnseignantTest extends TestCase
         $this->post('/login', [
             'email' => 'marie@example.test',
             'password' => 'Secret12345',
-        ]);
+        ])->assertRedirect(route('password.premiere'));
+        $this->choisirMotDePasse('Secret12345');
         Carbon::setTestNow(Carbon::parse('2026-11-26 16:00:00'));
         try {
             $this->get(route('ecole.dashboard'))

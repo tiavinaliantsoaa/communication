@@ -25,6 +25,8 @@ class CrmCandidate extends Model
 
     public const SOURCES = [
         'facebook' => 'Facebook',
+        'instagram' => 'Instagram',
+        'tiktok' => 'TikTok',
         'site_web' => 'Site Web',
         'salon' => 'Salon',
         'escm_tour' => 'ESCM Tour',

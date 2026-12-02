@@ -120,7 +120,8 @@ class CompteEtudiantTest extends TestCase
         $this->post('/login', [
             'email' => 'claire@example.test',
             'password' => 'Secret12345',
-        ])->assertRedirect(route('ecole.dashboard'));
+        ])->assertRedirect(route('password.premiere'));
+        $this->choisirMotDePasse('Secret12345');
 
         $this->get(route('ecole.dashboard'))
             ->assertOk()

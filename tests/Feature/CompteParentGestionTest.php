@@ -82,7 +82,8 @@ class CompteParentGestionTest extends TestCase
         $this->post('/login', [
             'email' => 'marie.rabe@example.test',
             'password' => 'Nouveau123',
-        ])->assertRedirect(route('ecole.dashboard'));
+        ])->assertRedirect(route('password.premiere'));
+        $this->choisirMotDePasse('Nouveau123');
 
         auth()->logout();
         $this->actingAs($admin);
@@ -125,7 +126,8 @@ class CompteParentGestionTest extends TestCase
         $this->post('/login', [
             'email' => 'parent@example.test',
             'password' => 'Secret12345',
-        ])->assertRedirect(route('ecole.dashboard'));
+        ])->assertRedirect(route('password.premiere'));
+        $this->choisirMotDePasse('Secret12345');
 
         $this->get(route('ecole.compte-parents'))->assertForbidden();
         $this->get(route('ecole.dashboard'))->assertDontSee('Compte parents');

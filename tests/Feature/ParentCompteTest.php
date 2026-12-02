@@ -133,7 +133,8 @@ class ParentCompteTest extends TestCase
         $this->post('/login', [
             'email' => 'parent@example.test',
             'password' => 'Secret12345',
-        ])->assertRedirect(route('ecole.dashboard'));
+        ])->assertRedirect(route('password.premiere'));
+        $this->choisirMotDePasse('Secret12345');
 
         $this->get(route('ecole.dashboard'))
             ->assertOk()
@@ -235,6 +236,7 @@ class ParentCompteTest extends TestCase
             EcoleAssiduite::create(['ecole_etudiant_id' => $mialy->id, 'date' => '2026-11-18', 'statut' => 'absent']);
 
             $parent = User::query()->where('email', 'heures@example.test')->firstOrFail();
+            $parent->forceFill(['must_change_password' => false])->save();
 
             $this->actingAs($parent)
                 ->get(route('ecole.dashboard'))

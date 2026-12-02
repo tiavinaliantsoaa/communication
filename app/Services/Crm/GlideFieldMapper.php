@@ -260,7 +260,13 @@ class GlideFieldMapper
             return [null, null];
         }
 
-        if (str_contains($n, 'facebook') || str_contains($n, 'instagram')) {
+        if (str_contains($n, 'instagram')) {
+            return ['instagram', null];
+        }
+        if (str_contains($n, 'tiktok') || str_contains($n, 'tik tok')) {
+            return ['tiktok', null];
+        }
+        if (str_contains($n, 'facebook')) {
             return ['facebook', null];
         }
         if (str_contains($n, 'site web') || $t === 'site web') {
