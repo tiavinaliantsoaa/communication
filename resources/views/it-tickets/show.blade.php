@@ -47,6 +47,10 @@
                     <dd class="font-medium text-slate-900">{{ $ticket->user?->name ?? '—' }}</dd>
                 </div>
                 <div>
+                    <dt class="text-slate-500">Entreprise</dt>
+                    <dd class="font-medium text-slate-900">{{ $ticket->entreprise_label }}</dd>
+                </div>
+                <div>
                     <dt class="text-slate-500">Impact du problème</dt>
                     <dd>
                         @if($ticket->impact)

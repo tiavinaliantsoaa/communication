@@ -30,6 +30,7 @@
                 <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 bg-slate-50/50">
                     <th class="px-5 py-3">#</th>
                     <th class="px-3 py-3">Titre</th>
+                    <th class="px-3 py-3">Entreprise</th>
                     @if($canManage || auth()->user()?->isAdmin())
                     <th class="px-3 py-3">Demandeur</th>
                     @endif
@@ -46,6 +47,7 @@
                     <td class="px-3 py-3">
                         <a href="{{ route('it-tickets.show', $ticket) }}" class="font-medium text-slate-900 hover:text-escm-primary">{{ $ticket->titre }}</a>
                     </td>
+                    <td class="px-3 py-3 text-slate-600">{{ $ticket->entreprise_label }}</td>
                     @if($canManage || auth()->user()?->isAdmin())
                     <td class="px-3 py-3 text-slate-600">{{ $ticket->user?->name ?? '—' }}</td>
                     @endif
@@ -73,7 +75,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-5 py-10 text-center text-slate-500">
+                    <td colspan="8" class="px-5 py-10 text-center text-slate-500">
                         Aucune requête pour le moment.
                         @if(auth()->user()?->canAccess('it_ticketing.create'))
                             <a href="{{ route('it-tickets.create') }}" class="text-escm-primary font-medium hover:underline">Créer une requête</a>

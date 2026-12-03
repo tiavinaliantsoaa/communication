@@ -20,6 +20,18 @@
             </div>
 
             <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Entreprise <span class="text-red-500">*</span></label>
+                <select name="entreprise" required
+                        class="w-full rounded-lg border-slate-300 text-sm focus:border-escm-primary focus:ring-escm-primary">
+                    <option value="">— Sélectionner —</option>
+                    @foreach($entreprises as $key => $label)
+                        <option value="{{ $key }}" @selected(old('entreprise') === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('entreprise')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1.5">Description <span class="text-red-500">*</span></label>
                 <textarea name="description" rows="6" required maxlength="5000"
                           class="w-full rounded-lg border-slate-300 text-sm focus:border-escm-primary focus:ring-escm-primary"

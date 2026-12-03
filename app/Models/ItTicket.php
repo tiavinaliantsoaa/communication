@@ -20,10 +20,18 @@ class ItTicket extends Model
         'passable' => 'Passable',
     ];
 
+    public const ENTREPRISES = [
+        'escm' => 'ESCM Business School',
+        'saan' => 'SAAN Education',
+        'bsm' => 'BSM Services',
+        'deploy_it' => 'Deploy IT',
+    ];
+
     protected $fillable = [
         'user_id',
         'departement_id',
         'titre',
+        'entreprise',
         'description',
         'resultat_attendu',
         'impact',
@@ -60,6 +68,11 @@ class ItTicket extends Model
     public function getImpactLabelAttribute(): string
     {
         return self::IMPACTS[$this->impact] ?? ($this->impact ?: '—');
+    }
+
+    public function getEntrepriseLabelAttribute(): string
+    {
+        return self::ENTREPRISES[$this->entreprise] ?? ($this->entreprise ?: '—');
     }
 
     public function getImpactColorAttribute(): string

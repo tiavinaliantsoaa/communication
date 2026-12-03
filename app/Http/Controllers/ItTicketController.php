@@ -40,6 +40,7 @@ class ItTicketController extends Controller
     {
         return view('it-tickets.create', [
             'impacts' => ItTicket::IMPACTS,
+            'entreprises' => ItTicket::ENTREPRISES,
         ]);
     }
 
@@ -47,11 +48,14 @@ class ItTicketController extends Controller
     {
         $validated = $request->validate([
             'titre' => ['required', 'string', 'max:255'],
+            'entreprise' => ['required', Rule::in(array_keys(ItTicket::ENTREPRISES))],
             'description' => ['required', 'string', 'max:5000'],
             'resultat_attendu' => ['required', 'string', 'max:5000'],
             'impact' => ['required', Rule::in(array_keys(ItTicket::IMPACTS))],
         ], [
             'titre.required' => 'Le titre est obligatoire.',
+            'entreprise.required' => 'Sélectionnez une entreprise.',
+            'entreprise.in' => 'Entreprise invalide.',
             'description.required' => 'Décrivez votre requête.',
             'resultat_attendu.required' => 'Indiquez le résultat attendu.',
             'impact.required' => 'Sélectionnez l’impact du problème.',
