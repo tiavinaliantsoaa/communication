@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\ExerciceBudget;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class BudgetAnnuel extends Model
@@ -15,14 +17,24 @@ class BudgetAnnuel extends Model
         'annee' => 'integer',
     ];
 
-    public function budgetsMensuels()
+    public function libelle(): string
     {
-        return $this->hasMany(Budget::class, 'annee', 'annee');
+        return ExerciceBudget::libelle((int) $this->annee);
+    }
+
+    public function periode(): string
+    {
+        return ExerciceBudget::periode((int) $this->annee);
+    }
+
+    public function mensuels(): Builder
+    {
+        return ExerciceBudget::contraindre(Budget::query(), (int) $this->annee);
     }
 
     public function montantAlloue(): float
     {
-        return (float) Budget::where('annee', $this->annee)->sum('montant');
+        return (float) $this->mensuels()->sum('montant');
     }
 
     public function montantRestant(): float

@@ -8,6 +8,7 @@ use App\Models\Departement;
 use App\Models\Depense;
 use App\Models\DepenseCategorie;
 use App\Services\ActivityLogger;
+use App\Support\ExerciceBudget;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -30,11 +31,11 @@ class BudgetAnnuelController extends Controller
 
     public function show(BudgetAnnuel $budgetAnnuel)
     {
-        $budgetsMensuels = Budget::query()
+        $budgetsMensuels = $budgetAnnuel->mensuels()
             ->with(['lignes.categorie'])
-            ->where('annee', $budgetAnnuel->annee)
-            ->orderBy('mois')
-            ->get();
+            ->get()
+            ->sortBy(fn (Budget $budget) => ExerciceBudget::ordre((int) $budget->annee, (int) $budget->mois))
+            ->values();
 
         $categories = DepenseCategorie::query()
             ->orderBy('position')
@@ -62,10 +63,10 @@ class BudgetAnnuelController extends Controller
             'montant' => ['required', 'numeric', 'min:0'],
             'annee' => ['required', 'integer', 'min:2020', 'max:2100', Departement::uniqueRule('budget_annuels', 'annee')],
         ], [
-            'annee.unique' => 'Un budget annuel existe déjà pour cette année.',
+            'annee.unique' => 'Un budget annuel existe déjà pour cet exercice.',
         ]);
 
-        $alloue = (float) Budget::where('annee', $validated['annee'])->sum('montant');
+        $alloue = (float) (new BudgetAnnuel(['annee' => $validated['annee']]))->montantAlloue();
         if ($alloue > (float) $validated['montant']) {
             throw ValidationException::withMessages([
                 'montant' => 'Le budget annuel ('.format_ar($validated['montant']).') est inférieur aux budgets mensuels déjà alloués ('.format_ar($alloue).').',
@@ -76,7 +77,7 @@ class BudgetAnnuelController extends Controller
 
         app(ActivityLogger::class)->log(
             'budget_annuel',
-            auth()->user()->name.' a créé le budget annuel '.$budget->annee.' ('.format_ar($budget->montant).')',
+            auth()->user()->name.' a créé le budget annuel '.$budget->libelle().' ('.format_ar($budget->montant).')',
             auth()->user(),
             'create',
             'Budget annuel',
@@ -99,10 +100,10 @@ class BudgetAnnuelController extends Controller
             'montant' => ['required', 'numeric', 'min:0'],
             'annee' => ['required', 'integer', 'min:2020', 'max:2100', Departement::uniqueRule('budget_annuels', 'annee', $budgetAnnuel->id)],
         ], [
-            'annee.unique' => 'Un budget annuel existe déjà pour cette année.',
+            'annee.unique' => 'Un budget annuel existe déjà pour cet exercice.',
         ]);
 
-        $alloue = (float) Budget::where('annee', $validated['annee'])->sum('montant');
+        $alloue = (float) (new BudgetAnnuel(['annee' => $validated['annee']]))->montantAlloue();
         if ($alloue > (float) $validated['montant']) {
             throw ValidationException::withMessages([
                 'montant' => 'Impossible : '.format_ar($alloue).' déjà alloués en budgets mensuels. Le budget annuel doit être au moins égal à ce montant.',
@@ -113,7 +114,7 @@ class BudgetAnnuelController extends Controller
 
         app(ActivityLogger::class)->log(
             'budget_annuel',
-            auth()->user()->name.' a modifié le budget annuel '.$budgetAnnuel->annee.' ('.format_ar($budgetAnnuel->montant).')',
+            auth()->user()->name.' a modifié le budget annuel '.$budgetAnnuel->libelle().' ('.format_ar($budgetAnnuel->montant).')',
             auth()->user(),
             'update',
             'Budget annuel',
@@ -132,7 +133,7 @@ class BudgetAnnuelController extends Controller
 
         app(ActivityLogger::class)->log(
             'budget_annuel',
-            auth()->user()->name.' a supprimé le budget annuel '.$annee.' ('.format_ar($montant).')',
+            auth()->user()->name.' a supprimé le budget annuel '.ExerciceBudget::libelle((int) $annee).' ('.format_ar($montant).')',
             auth()->user(),
             'delete',
             'Budget annuel',

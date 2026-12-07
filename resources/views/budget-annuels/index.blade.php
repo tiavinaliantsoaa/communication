@@ -1,6 +1,6 @@
 @php
     $title = 'Budget annuel';
-    $subtitle = 'Enveloppe annuelle et répartition mensuelle';
+    $subtitle = 'Exercice de septembre à août, pour tous les départements';
 @endphp
 
 @extends('layouts.app')
@@ -13,7 +13,7 @@
         <table class="w-full text-sm">
             <thead>
                 <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 bg-slate-50/50">
-                    <th class="px-5 py-3">Année</th>
+                    <th class="px-5 py-3">Exercice</th>
                     <th class="px-3 py-3 text-right">Budget annuel</th>
                     <th class="px-3 py-3 text-right">Alloué (mensuel)</th>
                     <th class="px-3 py-3 text-right">Restant</th>
@@ -25,7 +25,8 @@
                 @forelse($budgets as $budget)
                 <tr class="hover:bg-slate-50/50">
                     <td class="px-5 py-3 font-medium text-slate-900">
-                        <a href="{{ route('budget-annuels.show', $budget) }}" class="hover:text-escm-primary">{{ $budget->annee }}</a>
+                        <a href="{{ route('budget-annuels.show', $budget) }}" class="hover:text-escm-primary">{{ $budget->libelle() }}</a>
+                        <p class="text-[11px] font-normal text-slate-500">{{ $budget->periode() }}</p>
                     </td>
                     <td class="px-3 py-3 text-right font-medium text-slate-900">{{ format_ar($budget->montant) }}</td>
                     <td class="px-3 py-3 text-right text-slate-700">{{ format_ar($budget->alloue) }}</td>

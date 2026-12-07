@@ -8,6 +8,7 @@ use App\Models\BudgetAnnuel;
 use App\Models\Campagne;
 use App\Services\AlerteService;
 use App\Services\BudgetMensuelService;
+use App\Support\ExerciceBudget;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -19,9 +20,10 @@ class DashboardApiController extends Controller
 
         $snap = $budgetMensuel->forMonth($annee, $mois);
 
-        $budgetAnnuel = BudgetAnnuel::where('annee', $annee)->first();
+        $exercice = ExerciceBudget::debut($annee, $mois);
+        $budgetAnnuel = BudgetAnnuel::where('annee', $exercice)->first();
         $budgetAnnuelMontant = $budgetAnnuel ? (float) $budgetAnnuel->montant : 0;
-        $budgetAnnuelAlloue = (float) Budget::where('annee', $annee)->sum('montant');
+        $budgetAnnuelAlloue = $budgetAnnuel ? $budgetAnnuel->montantAlloue() : 0;
 
         $alertes = $alerteService->all($annee, $mois);
 

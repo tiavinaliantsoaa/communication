@@ -6,6 +6,7 @@ use App\Models\Budget;
 use App\Models\BudgetAnnuel;
 use App\Models\DepenseCategorie;
 use App\Services\ActivityLogger;
+use App\Support\ExerciceBudget;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -34,7 +35,7 @@ class BudgetController extends Controller
         $validated = $this->validateBudget($request);
         $lignes = $this->validatedLignes($request, (float) $validated['montant']);
 
-        $this->assertWithinAnnualBudget($validated['annee'], (float) $validated['montant']);
+        $this->assertWithinAnnualBudget((int) $validated['annee'], (int) $validated['mois'], (float) $validated['montant']);
 
         $budget = DB::transaction(function () use ($validated, $lignes) {
             $budget = Budget::create($validated);
@@ -68,7 +69,7 @@ class BudgetController extends Controller
         $validated = $this->validateBudget($request, $budget);
         $lignes = $this->validatedLignes($request, (float) $validated['montant']);
 
-        $this->assertWithinAnnualBudget($validated['annee'], (float) $validated['montant'], $budget->id);
+        $this->assertWithinAnnualBudget((int) $validated['annee'], (int) $validated['mois'], (float) $validated['montant'], $budget->id);
 
         DB::transaction(function () use ($budget, $validated, $lignes) {
             $budget->update($validated);
@@ -211,15 +212,15 @@ class BudgetController extends Controller
         return $rule;
     }
 
-    private function assertWithinAnnualBudget(int $annee, float $montant, ?int $ignoreBudgetId = null): void
+    private function assertWithinAnnualBudget(int $annee, int $mois, float $montant, ?int $ignoreBudgetId = null): void
     {
-        $annual = BudgetAnnuel::where('annee', $annee)->first();
+        $annual = BudgetAnnuel::where('annee', ExerciceBudget::debut($annee, $mois))->first();
 
         if (! $annual) {
             return;
         }
 
-        $query = Budget::where('annee', $annee);
+        $query = $annual->mensuels();
         if ($ignoreBudgetId) {
             $query->where('id', '!=', $ignoreBudgetId);
         }

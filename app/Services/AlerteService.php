@@ -9,6 +9,7 @@ use App\Models\Evenement;
 use App\Models\Stock;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Support\ExerciceBudget;
 use Carbon\Carbon;
 
 class AlerteService
@@ -23,9 +24,10 @@ class AlerteService
         $budgetMontant = $snap['budget_effectif'];
         $totalDepense = $snap['depense'];
 
-        $budgetAnnuel = $this->scoped(BudgetAnnuel::class, $departementId)->where('annee', $annee)->first();
+        $exercice = ExerciceBudget::debut($annee, $mois);
+        $budgetAnnuel = $this->scoped(BudgetAnnuel::class, $departementId)->where('annee', $exercice)->first();
         $budgetAnnuelMontant = $budgetAnnuel ? (float) $budgetAnnuel->montant : 0;
-        $budgetAnnuelAlloue = (float) $this->scoped(Budget::class, $departementId)->where('annee', $annee)->sum('montant');
+        $budgetAnnuelAlloue = (float) ExerciceBudget::contraindre($this->scoped(Budget::class, $departementId), $exercice)->sum('montant');
 
         $alertes = [];
         $moisLabel = Carbon::create($annee, $mois, 1)->locale('fr')->isoFormat('MMMM YYYY');
@@ -80,7 +82,7 @@ class AlerteService
                 $alertes[] = [
                     'type' => 'danger',
                     'titre' => 'Budget annuel dépassé',
-                    'description' => format_ar($budgetAnnuelAlloue).' alloués en mensuel sur '.format_ar($budgetAnnuelMontant).' ('.$annee.').',
+                    'description' => format_ar($budgetAnnuelAlloue).' alloués en mensuel sur '.format_ar($budgetAnnuelMontant).' ('.ExerciceBudget::libelle($exercice).').',
                     'temps' => 'Maintenant',
                     'url' => route('budget-annuels.index'),
                     'dismissible' => false,
@@ -89,7 +91,7 @@ class AlerteService
                 $alertes[] = [
                     'type' => 'warning',
                     'titre' => 'Budget annuel presque alloué',
-                    'description' => 'Il reste '.format_ar($resteAnnuel).' à répartir sur '.$annee.' ('.round($pctAlloue).'% alloué).',
+                    'description' => 'Il reste '.format_ar($resteAnnuel).' à répartir sur '.ExerciceBudget::libelle($exercice).' ('.round($pctAlloue).'% alloué).',
                     'temps' => 'Maintenant',
                     'url' => route('budget-annuels.index'),
                     'dismissible' => false,

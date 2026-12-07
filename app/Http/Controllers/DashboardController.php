@@ -11,6 +11,7 @@ use App\Models\DepenseCategorie;
 use App\Models\Stock;
 use App\Services\AlerteService;
 use App\Services\BudgetMensuelService;
+use App\Support\ExerciceBudget;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -31,9 +32,10 @@ class DashboardController extends Controller
 
         $snap = $budgetMensuel->forMonth($annee, $mois);
 
-        $budgetAnnuel = BudgetAnnuel::where('annee', $annee)->first();
+        $exercice = ExerciceBudget::debut($annee, $mois);
+        $budgetAnnuel = BudgetAnnuel::where('annee', $exercice)->first();
         $budgetAnnuelMontant = $budgetAnnuel ? (float) $budgetAnnuel->montant : 0;
-        $budgetAnnuelAlloue = (float) Budget::where('annee', $annee)->sum('montant');
+        $budgetAnnuelAlloue = $budgetAnnuel ? $budgetAnnuel->montantAlloue() : 0;
         $budgetAnnuelRestant = max(0, $budgetAnnuelMontant - $budgetAnnuelAlloue);
         $pctAnnuelAlloue = $budgetAnnuelMontant > 0
             ? (int) min(100, round(($budgetAnnuelAlloue / $budgetAnnuelMontant) * 100))
@@ -63,6 +65,7 @@ class DashboardController extends Controller
             'budget_annuel_alloue' => $budgetAnnuelAlloue,
             'budget_annuel_restant' => $budgetAnnuelRestant,
             'pct_annuel_alloue' => $pctAnnuelAlloue,
+            'exercice' => ExerciceBudget::libelle($exercice),
             'budget_mensuel' => $snap['budget_base'],
             'budget_effectif' => $snap['budget_effectif'],
             'report_precedent' => $snap['report_precedent'],
@@ -149,10 +152,10 @@ class DashboardController extends Controller
         }
 
         $cartesAnnuelles = [
-            array_merge(['label' => 'Tous les départements'], $this->annuelResume($annee)),
-            array_merge(['label' => $commercial->nom ?? 'Commercial'], $this->annuelResume($annee, $commercial?->id)),
-            array_merge(['label' => $communication->nom ?? 'Communication'], $this->annuelResume($annee, $communication?->id)),
-            array_merge(['label' => $pedagogique->nom ?? 'Pédagogique'], $this->annuelResume($annee, $pedagogique?->id)),
+            array_merge(['label' => 'Tous les départements'], $this->annuelResume($annee, $mois)),
+            array_merge(['label' => $commercial->nom ?? 'Commercial'], $this->annuelResume($annee, $mois, $commercial?->id)),
+            array_merge(['label' => $communication->nom ?? 'Communication'], $this->annuelResume($annee, $mois, $communication?->id)),
+            array_merge(['label' => $pedagogique->nom ?? 'Pédagogique'], $this->annuelResume($annee, $mois, $pedagogique?->id)),
         ];
 
         $chartRepartition = $this->buildRepartitionChart($depensesMois, (float) $depensesMois->sum('montant'), true);
@@ -199,10 +202,11 @@ class DashboardController extends Controller
     /**
      * @return array{montant: float, restant: float, pct: int}
      */
-    private function annuelResume(int $annee, ?int $departementId = null): array
+    private function annuelResume(int $annee, int $mois, ?int $departementId = null): array
     {
-        $annuels = BudgetAnnuel::withoutGlobalScope('departement')->where('annee', $annee);
-        $mensuels = Budget::withoutGlobalScope('departement')->where('annee', $annee);
+        $debut = ExerciceBudget::debut($annee, $mois);
+        $annuels = BudgetAnnuel::withoutGlobalScope('departement')->where('annee', $debut);
+        $mensuels = ExerciceBudget::contraindre(Budget::withoutGlobalScope('departement'), $debut);
         if ($departementId) {
             $annuels->where('departement_id', $departementId);
             $mensuels->where('departement_id', $departementId);
@@ -215,6 +219,7 @@ class DashboardController extends Controller
             'montant' => $montant,
             'restant' => max(0, $montant - $alloue),
             'pct' => $montant > 0 ? (int) min(100, round(($alloue / $montant) * 100)) : 0,
+            'exercice' => ExerciceBudget::libelle($debut),
         ];
     }
 

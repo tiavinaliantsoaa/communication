@@ -51,11 +51,11 @@ class DatabaseSeeder extends Seeder
             'montant' => 240000000,
         ]);
 
-        for ($m = 1; $m <= 12; $m++) {
+        foreach (\App\Support\ExerciceBudget::mois(2026) as $periode) {
             Budget::create([
                 'montant' => 20000000,
-                'annee' => 2026,
-                'mois' => $m,
+                'annee' => $periode['annee'],
+                'mois' => $periode['mois'],
             ]);
         }
 

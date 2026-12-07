@@ -1,6 +1,6 @@
 @php
-    $title = 'Budget annuel '.$budgetAnnuel->annee;
-    $subtitle = 'Détail de l’enveloppe, mois alloués et catégories';
+    $title = 'Budget annuel '.$budgetAnnuel->libelle();
+    $subtitle = $budgetAnnuel->periode();
 @endphp
 
 @extends('layouts.app')
@@ -39,7 +39,7 @@
     <div class="lg:col-span-2 space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-                <h3 class="text-sm font-semibold text-slate-800">Budgets mensuels {{ $budgetAnnuel->annee }}</h3>
+                <h3 class="text-sm font-semibold text-slate-800">Budgets mensuels {{ $budgetAnnuel->libelle() }}</h3>
                 @if(auth()->user()?->canAccess('budget_mensuel.create'))
                     <a href="{{ route('budgets.create') }}" class="text-xs font-semibold text-escm-primary hover:underline">+ Nouveau mois</a>
                 @endif
@@ -58,7 +58,7 @@
                         @forelse($budgetsMensuels as $mois)
                         <tr class="hover:bg-slate-50/50">
                             <td class="px-5 py-3 font-medium text-slate-900 capitalize">
-                                {{ \Carbon\Carbon::create($mois->annee, $mois->mois, 1)->locale('fr')->isoFormat('MMMM') }}
+                                {{ \Carbon\Carbon::create($mois->annee, $mois->mois, 1)->locale('fr')->isoFormat('MMMM YYYY') }}
                             </td>
                             <td class="px-3 py-3 text-right font-medium text-slate-900">{{ format_ar($mois->montant) }}</td>
                             <td class="px-3 py-3">
@@ -82,7 +82,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="px-5 py-8 text-center text-slate-500">Aucun budget mensuel pour cette année.</td>
+                            <td colspan="4" class="px-5 py-8 text-center text-slate-500">Aucun budget mensuel pour cet exercice.</td>
                         </tr>
                         @endforelse
                     </tbody>

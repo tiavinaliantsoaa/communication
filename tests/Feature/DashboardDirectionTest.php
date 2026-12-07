@@ -8,6 +8,7 @@ use App\Models\Departement;
 use App\Models\Depense;
 use App\Models\Permission;
 use App\Models\User;
+use App\Support\ExerciceBudget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -36,11 +37,12 @@ class DashboardDirectionTest extends TestCase
 
         $annee = (int) now()->year;
         $mois = (int) now()->month;
+        $exercice = ExerciceBudget::debut($annee, $mois);
         $date = now()->startOfMonth()->toDateString();
 
-        $this->annuel($communication->id, $annee, 120000);
-        $this->annuel($commercial->id, $annee, 34000);
-        $this->annuel($pedagogique->id, $annee, 56000);
+        $this->annuel($communication->id, $exercice, 120000);
+        $this->annuel($commercial->id, $exercice, 34000);
+        $this->annuel($pedagogique->id, $exercice, 56000);
         $this->mensuel($communication->id, $annee, $mois, 4000);
         $this->mensuel($commercial->id, $annee, $mois, 7700);
         $this->mensuel($pedagogique->id, $annee, $mois, 9100);

@@ -13,7 +13,7 @@
 @if($vueDirection)
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @foreach($cartesAnnuelles as $carte)
-        <x-kpi-card :label="$carte['label']" :value="format_ar($carte['montant'])" :subtext="'Restant : ' . format_ar($carte['restant'])" icon-color="blue" :progress="$carte['pct']" :progress-label="$carte['pct'] . '% alloué en mensuel'" progress-color="blue">
+        <x-kpi-card :label="$carte['label']" :value="format_ar($carte['montant'])" :subtext="'Exercice '.$carte['exercice'].' · Restant : ' . format_ar($carte['restant'])" icon-color="blue" :progress="$carte['pct']" :progress-label="$carte['pct'] . '% alloué en mensuel'" progress-color="blue">
             <x-slot:icon>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
             </x-slot:icon>
@@ -22,7 +22,7 @@
 </div>
 @else
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
-    <x-kpi-card label="Budget annuel" :value="format_ar($kpis['budget_annuel'])" :subtext="'Restant : ' . format_ar($kpis['budget_annuel_restant'])" icon-color="blue" :progress="$kpis['pct_annuel_alloue']" :progress-label="$kpis['pct_annuel_alloue'] . '% alloué en mensuel'" progress-color="blue">
+    <x-kpi-card label="Budget annuel" :value="format_ar($kpis['budget_annuel'])" :subtext="'Exercice '.$kpis['exercice'].' · Restant : ' . format_ar($kpis['budget_annuel_restant'])" icon-color="blue" :progress="$kpis['pct_annuel_alloue']" :progress-label="$kpis['pct_annuel_alloue'] . '% alloué en mensuel'" progress-color="blue">
         <x-slot:icon>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
         </x-slot:icon>
