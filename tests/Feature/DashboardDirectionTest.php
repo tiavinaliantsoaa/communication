@@ -99,13 +99,12 @@ class DashboardDirectionTest extends TestCase
         );
 
         $this->actingAs($compte)
+            ->withSession(['departement_actif_id' => $communication->id])
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Vue d\'ensemble de tous les départements')
-            ->assertSee('210 000 Ar')
-            ->assertSee('34 000 Ar')
-            ->assertSee('Cahier pedagogique unique')
-            ->assertDontSee('Vue d\'ensemble du service communication');
+            ->assertSee('120 000 Ar')
+            ->assertDontSee('210 000 Ar')
+            ->assertDontSee('Vue d\'ensemble de tous les départements');
     }
 
     private function annuel(int $departementId, int $annee, float $montant): void

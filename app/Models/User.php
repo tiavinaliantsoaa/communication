@@ -103,13 +103,31 @@ class User extends Authenticatable
         return $this->hasOne(EcoleEtudiant::class, 'user_id');
     }
 
+    public function estDepartementDirection(): bool
+    {
+        if ($this->isDirection()) {
+            return true;
+        }
+
+        if (! $this->departement_id) {
+            return false;
+        }
+
+        return $this->departement?->slug === 'direction';
+    }
+
+    public function peutChoisirDepartement(): bool
+    {
+        return $this->isSuperAdmin() || $this->estDepartementDirection();
+    }
+
     /**
      * Department whose data this session can see.
-     * Super admins can switch; everyone else stays on their assignment.
+     * Super admins and Direction can switch; everyone else stays on their assignment.
      */
     public function currentDepartementId(): ?int
     {
-        if ($this->isSuperAdmin()) {
+        if ($this->peutChoisirDepartement()) {
             $selected = session('departement_actif_id');
             if ($selected) {
                 return (int) $selected;

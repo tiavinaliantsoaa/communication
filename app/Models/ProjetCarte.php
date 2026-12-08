@@ -49,6 +49,15 @@ class ProjetCarte extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function accueillir(?User $user): void
+    {
+        if (! $user?->departement_id || $user->isSuperAdmin()) {
+            return;
+        }
+
+        $this->membres()->syncWithoutDetaching([$user->id]);
+    }
+
     public function membres(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'projet_carte_user');

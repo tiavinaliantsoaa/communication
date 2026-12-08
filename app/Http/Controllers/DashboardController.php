@@ -24,7 +24,7 @@ class DashboardController extends Controller
         }
 
         $actif = Departement::query()->find($request->user()->currentDepartementId());
-        if ($request->user()->isDirection() || $actif?->slug === 'direction') {
+        if ($actif?->slug === 'direction') {
             return $this->directionIndex($request, $alerteService, $budgetMensuel);
         }
 

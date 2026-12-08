@@ -107,6 +107,7 @@ class ProjetApiController extends Controller
 
         $oldListeId = $projet->projet_liste_id;
         $projet->update($data);
+        $projet->accueillir($request->user());
 
         if (isset($data['projet_liste_id']) && (int) $data['projet_liste_id'] !== (int) $oldListeId) {
             $projet->load('liste');
@@ -131,6 +132,7 @@ class ProjetApiController extends Controller
         ]);
 
         $carte = ProjetCarte::query()->findOrFail($data['carte_id']);
+        $carte->accueillir($request->user());
         $oldListeId = $carte->projet_liste_id;
         $liste = ProjetListe::query()->findOrFail($data['projet_liste_id']);
         $ids = array_values(array_unique(array_map('intval', $data['ordered_ids'])));
@@ -161,6 +163,7 @@ class ProjetApiController extends Controller
             'contenu' => ['required', 'string'],
         ]);
 
+        $projet->accueillir($request->user());
         $commentaire = $projet->commentaires()->create([
             'user_id' => $request->user()->id,
             'contenu' => $data['contenu'],

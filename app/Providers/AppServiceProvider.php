@@ -78,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
             $liste = collect();
 
             if ($user = auth()->user()) {
-                if ($user->isSuperAdmin()) {
+                if ($user->peutChoisirDepartement()) {
                     $liste = Departement::query()->orderBy('nom')->get();
                     $selected = session('departement_actif_id');
                     if ($selected && ! $liste->contains(fn ($departement) => (int) $departement->id === (int) $selected)) {

@@ -324,6 +324,7 @@ class ProjetController extends Controller
 
         $oldListeId = $projet->projet_liste_id;
         $projet->update($data);
+        $projet->accueillir($request->user());
 
         if (isset($data['projet_liste_id']) && (int) $data['projet_liste_id'] !== (int) $oldListeId) {
             $projet->load('liste');
@@ -379,6 +380,7 @@ class ProjetController extends Controller
         ]);
 
         $carte = ProjetCarte::query()->findOrFail($data['carte_id']);
+        $carte->accueillir($request->user());
         $oldListeId = $carte->projet_liste_id;
         $liste = ProjetListe::query()->findOrFail($data['projet_liste_id']);
         if ((int) $carte->departement_id !== (int) $liste->departement_id) {
@@ -549,6 +551,7 @@ class ProjetController extends Controller
             'titre' => $data['titre'],
             'position' => (int) $checklist->items()->max('position') + 1,
         ]);
+        $checklist->carte?->accueillir($request->user());
 
         return response()->json(['ok' => true, 'id' => $item->id]);
     }
@@ -563,6 +566,7 @@ class ProjetController extends Controller
         $progress = ['done' => 0, 'total' => 0, 'percent' => 0];
 
         if ($carte) {
+            $carte->accueillir($request->user());
             $moved = $carte->moveToTermineIfComplete();
             $carte->load('checklists.items');
             $progress = $carte->checklistProgress();
@@ -628,6 +632,7 @@ class ProjetController extends Controller
         }
 
         $actor = $request->user();
+        $projet->accueillir($actor);
 
         $commentaire = $projet->commentaires()->create([
             'user_id' => $actor->id,

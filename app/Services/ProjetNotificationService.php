@@ -20,6 +20,8 @@ class ProjetNotificationService
 
     public function log(ProjetCarte $carte, ?User $actor, string $message, ?string $titre = null, string $type = 'info'): void
     {
+        $carte->accueillir($actor);
+
         ProjetActivite::create([
             'projet_carte_id' => $carte->id,
             'user_id' => $actor?->id,

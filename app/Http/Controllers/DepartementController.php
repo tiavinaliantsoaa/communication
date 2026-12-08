@@ -94,9 +94,12 @@ class DepartementController extends Controller
 
     public function switch(Request $request)
     {
-        abort_unless($request->user()?->isSuperAdmin(), 403);
+        $user = $request->user();
+        abort_unless($user?->peutChoisirDepartement(), 403);
 
         if ($request->filled('vue')) {
+            abort_unless($user->isSuperAdmin() || str_starts_with((string) $request->input('vue'), 'departement:'), 403);
+
             $data = $request->validate([
                 'vue' => ['required', 'string', 'regex:/^(departement|enseignant|etudiant|parent):\d+$/'],
             ]);
