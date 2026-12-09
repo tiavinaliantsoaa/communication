@@ -8,14 +8,30 @@
 @section('content')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <a href="{{ route('crm.online-tests.show', $test) }}" class="text-sm text-slate-500 hover:text-slate-800">← {{ $test->nom }}</a>
-    <p class="text-xs text-slate-500">Durée : {{ $test->duree_minutes }} min · {{ $test->questions->count() }} question(s)</p>
+    <div class="flex flex-wrap items-center gap-3">
+        @if(auth()->user()->canAccess('online_tests.update'))
+        <form action="{{ route('crm.online-tests.questions.import', $test) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5 5 5M12 5v10"/></svg>
+                Import Excel
+                <input type="file" name="fichier" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only" onchange="this.form.submit()" required>
+            </label>
+        </form>
+        @endif
+        <p class="text-xs text-slate-500">Durée : {{ $test->duree_minutes }} min · {{ $test->questions->count() }} question(s)</p>
+    </div>
 </div>
+@error('fichier')
+    <p class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{{ $message }}</p>
+@enderror
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     @if(auth()->user()->canAccess('online_tests.update'))
     <div class="lg:col-span-1">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sticky top-4" x-data="{ type: @js(old('type', 'qcm')) }">
-            <h3 class="text-sm font-semibold text-slate-800 mb-3">Nouvelle question</h3>
+            <h3 class="text-sm font-semibold text-slate-800 mb-1">Nouvelle question</h3>
+            <p class="mb-3 text-xs text-slate-500">Ou importez un Excel : colonnes Question, Option A à Option E. Le nom et la durée restent ceux du test.</p>
             <form action="{{ route('crm.online-tests.questions.store', $test) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>

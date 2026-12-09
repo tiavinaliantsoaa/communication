@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Crm;
 use App\Http\Controllers\Controller;
 use App\Models\OnlineTest;
 use App\Models\OnlineTestQuestion;
+use App\Services\ActivityLogger;
+use App\Services\OnlineTestQuestionExcelImporter;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -31,6 +33,36 @@ class OnlineTestQuestionController extends Controller
 
         return redirect()->route('crm.online-tests.questions.index', $onlineTest)
             ->with('success', 'Question ajoutée.');
+    }
+
+    public function import(Request $request, OnlineTest $onlineTest, OnlineTestQuestionExcelImporter $importer)
+    {
+        $request->validate([
+            'fichier' => ['required', 'file', 'max:5120', function (string $attribute, mixed $file, \Closure $fail) {
+                $extension = strtolower((string) $file->getClientOriginalExtension());
+                if ($extension !== 'xlsx') {
+                    $fail('Le fichier doit être au format .xlsx.');
+                }
+            }],
+        ], [
+            'fichier.required' => 'Choisissez un fichier Excel.',
+            'fichier.max' => 'Le fichier ne doit pas dépasser 5 Mo.',
+        ]);
+
+        $count = $importer->import($onlineTest, $request->file('fichier')->getRealPath());
+
+        app(ActivityLogger::class)->log(
+            'online_tests',
+            auth()->user()->name.' a importé '.$count.' question'.($count > 1 ? 's' : '').' dans « '.$onlineTest->nom.' »',
+            auth()->user(),
+            'create',
+            'Test en ligne',
+            route('crm.online-tests.questions.index', $onlineTest),
+            $onlineTest
+        );
+
+        return redirect()->route('crm.online-tests.questions.index', $onlineTest)
+            ->with('success', $count.' question'.($count > 1 ? 's' : '').' importée'.($count > 1 ? 's' : '').'.');
     }
 
     public function update(Request $request, OnlineTest $onlineTest, OnlineTestQuestion $question)

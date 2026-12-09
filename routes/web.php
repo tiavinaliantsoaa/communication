@@ -305,6 +305,9 @@ Route::middleware(['auth', 'departement.menu', 'compte.ecole'])->group(function 
         Route::post('/{onlineTest}/questions', [CrmOnlineTestQuestionController::class, 'store'])
             ->middleware('permission:online_tests.update')
             ->name('questions.store');
+        Route::post('/{onlineTest}/questions/import', [CrmOnlineTestQuestionController::class, 'import'])
+            ->middleware('permission:online_tests.update')
+            ->name('questions.import');
         Route::put('/{onlineTest}/questions/{question}', [CrmOnlineTestQuestionController::class, 'update'])
             ->middleware('permission:online_tests.update')
             ->name('questions.update');
