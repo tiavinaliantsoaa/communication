@@ -156,21 +156,28 @@ class CrmCandidate extends Model
 
     public function scopeDeLAnneeActuelle(Builder $query): Builder
     {
-        $annee = \App\Support\AnneeUniversitaire::current();
-        [$debut, $fin] = explode('-', $annee);
-        $precedente = ((int) $debut - 1).'-'.$debut;
-        $suivante = $fin.'-'.((int) $fin + 1);
+        return $query->deLAnnee(\App\Support\AnneeUniversitaire::current());
+    }
 
-        return $query->where(function (Builder $query) use ($annee, $debut, $fin, $precedente, $suivante) {
+    public function scopeDeLAnnee(Builder $query, string $annee): Builder
+    {
+        if (! preg_match('/^(\d{4})-(\d{4})$/', $annee, $annees)) {
+            $annee = \App\Support\AnneeUniversitaire::current();
+            preg_match('/^(\d{4})-(\d{4})$/', $annee, $annees);
+        }
+
+        $debut = $annees[1];
+        $fin = $annees[2];
+        $precedente = ((int) $debut - 1).'-'.$debut;
+
+        return $query->where(function (Builder $query) use ($annee, $debut, $fin, $precedente) {
             $query->where('annee_academique', 'like', '%'.$annee.'%')
                 ->orWhere(function (Builder $query) use ($debut, $precedente) {
                     $query->where('annee_academique', 'like', '%'.$debut.'%')
                         ->where('annee_academique', 'not like', '%'.$precedente.'%');
                 })
-                ->orWhere(function (Builder $query) use ($fin, $suivante) {
-                    $query->where('annee_academique', 'like', '%'.$fin.'%')
-                        ->where('annee_academique', 'not like', '%'.$suivante.'%');
-                });
+                ->orWhere('annee_academique', 'like', '%Spring '.$fin.'%')
+                ->orWhere('annee_academique', 'like', '%Printemps '.$fin.'%');
         });
     }
 

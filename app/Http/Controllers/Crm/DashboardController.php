@@ -6,19 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Models\CrmCandidate;
 use App\Models\User;
 use App\Support\AnneeUniversitaire;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function __invoke()
+    public function __invoke(Request $request)
     {
         $total = CrmCandidate::count();
         $abandons = CrmCandidate::where('abandon', true)->count();
         $nouveauxMois = CrmCandidate::where('created_at', '>=', now()->startOfMonth())->count();
         $inscrits = CrmCandidate::where('abandon', false)->where('statut', 'inscrit')->count();
         $prospects = CrmCandidate::where('abandon', false)->where('statut', 'prospect')->count();
-        $annee = AnneeUniversitaire::current();
-        $anneeActuelle = CrmCandidate::query()->deLAnneeActuelle();
+        $anneesConversion = AnneeUniversitaire::options();
+        $annee = (string) $request->query('conversion_annee', '');
+        if (! in_array($annee, $anneesConversion, true)) {
+            $annee = AnneeUniversitaire::current();
+        }
+        $anneeActuelle = CrmCandidate::query()->deLAnnee($annee);
         $actifsAnnee = max(0, (clone $anneeActuelle)->count() - (clone $anneeActuelle)->where('abandon', true)->count());
         $inscritsAnnee = (clone $anneeActuelle)->where('abandon', false)->where('statut', 'inscrit')->count();
         $conversion = $actifsAnnee > 0 ? round(($inscritsAnnee / $actifsAnnee) * 100, 1) : 0;
@@ -29,6 +34,7 @@ class DashboardController extends Controller
             'inscrits' => $inscrits,
             'conversion' => $conversion,
             'annee' => $annee,
+            'annees' => $anneesConversion,
             'prospects' => $prospects,
             'abandons' => $abandons,
         ];

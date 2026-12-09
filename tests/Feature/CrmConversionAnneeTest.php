@@ -42,8 +42,15 @@ class CrmConversionAnneeTest extends TestCase
         $this->actingAs($admin)
             ->get(route('crm.dashboard'))
             ->assertOk()
-            ->assertSee('Année 2026-2027')
+            ->assertSee('name="conversion_annee"', false)
+            ->assertSee('2026-2027')
             ->assertSee('33.3 %');
+
+        $this->actingAs($admin)
+            ->get(route('crm.dashboard', ['conversion_annee' => '2025-2026']))
+            ->assertOk()
+            ->assertSee('100 %')
+            ->assertDontSee('33.3 %');
 
         Carbon::setTestNow();
     }

@@ -30,11 +30,26 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </x-slot:icon>
     </x-kpi-card>
-    <x-kpi-card label="Taux de conversion" :value="$kpis['conversion'].' %'" :subtext="'Année '.$kpis['annee']" icon-color="purple">
-        <x-slot:icon>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-        </x-slot:icon>
-    </x-kpi-card>
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-start justify-between mb-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Taux de conversion</p>
+            <div class="p-2 rounded-lg bg-purple-50 text-purple-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+            <p class="text-2xl font-bold text-slate-900">{{ $kpis['conversion'] }} %</p>
+            <form method="GET" action="{{ route('crm.dashboard') }}">
+                <label for="conversion-annee" class="sr-only">Année de conversion</label>
+                <select id="conversion-annee" name="conversion_annee" onchange="this.form.submit()"
+                        class="rounded-lg border-slate-300 text-sm text-slate-700 shadow-sm focus:border-escm-primary focus:ring-escm-primary">
+                    @foreach($kpis['annees'] as $annee)
+                        <option value="{{ $annee }}" @selected($kpis['annee'] === $annee)>{{ $annee }}</option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
+    </div>
     <x-kpi-card label="Prospects" :value="number_format($kpis['prospects'], 0, ',', ' ')" icon-color="orange">
         <x-slot:icon>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
