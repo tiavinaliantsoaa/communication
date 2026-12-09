@@ -248,7 +248,7 @@
                                                 type="button"
                                                 @click.stop="texteCopied = false; selectedEvent = ev"
                                                 class="relative w-full text-left px-1.5 py-0.5 rounded text-[10px] font-medium leading-tight shadow-sm hover:opacity-90"
-                                                :class="[isFlashing(ev) ? 'editorial-event-flash' : 'transition-opacity', ev.booster ? 'pr-4' : '']"
+                                                :class="[isFlashing(ev) ? 'editorial-event-flash' : 'transition-opacity', ev.booster ? 'pr-5' : '']"
                                                 :style="isFlashing(ev) ? '' : `background:${ev.color};color:${ev.text}`"
                                                 :title="ev.titre + (ev.type_contenu ? ' [' + ev.type_contenu + ']' : '') + (ev.booster ? ' · Booster' : '') + (ev.urgent ? ' · Urgent' : '') + (isJMoinsUn(ev) ? ' · J−1' : '')"
                                             >
@@ -258,8 +258,8 @@
                                                     <span x-text="ev.titre"></span>
                                                     <span x-show="ev.urgent || isJMoinsUn(ev)" class="opacity-90"> · !</span>
                                                 </span>
-                                                <span x-show="ev.booster" x-cloak class="editorial-boost-icon absolute top-0.5 right-0.5" title="Booster">
-                                                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <span x-show="ev.booster" x-cloak class="editorial-boost-icon absolute -top-1 -right-1" title="Booster">
+                                                    <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 10v4h3l5 4V6L7 10H4z"/>
                                                         <path stroke-linecap="round" d="M16 9.5a3 3 0 010 5"/>
                                                         <path stroke-linecap="round" d="M18 7a6 6 0 010 10"/>
@@ -1012,11 +1012,19 @@
         color: #fff !important;
     }
     @keyframes editorial-boost-blink {
-        0%, 100% { opacity: 1; color: #2563eb; }
-        50% { opacity: 0.2; color: #93c5fd; }
+        0%, 100% { opacity: 1; background-color: #16a34a; }
+        50% { opacity: 0.45; background-color: #4ade80; }
     }
     .editorial-boost-icon {
-        color: #2563eb;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        background-color: #16a34a;
+        color: #fff;
+        box-shadow: 0 0 0 1px #fff;
         animation: editorial-boost-blink 0.9s ease-in-out infinite;
     }
 </style>
