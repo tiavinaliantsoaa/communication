@@ -247,16 +247,24 @@
                                             <button
                                                 type="button"
                                                 @click.stop="texteCopied = false; selectedEvent = ev"
-                                                class="w-full text-left px-1.5 py-0.5 rounded text-[10px] font-medium truncate leading-tight shadow-sm hover:opacity-90"
-                                                :class="isFlashing(ev) ? 'editorial-event-flash' : 'transition-opacity'"
+                                                class="relative w-full text-left px-1.5 py-0.5 rounded text-[10px] font-medium leading-tight shadow-sm hover:opacity-90"
+                                                :class="[isFlashing(ev) ? 'editorial-event-flash' : 'transition-opacity', ev.booster ? 'pr-4' : '']"
                                                 :style="isFlashing(ev) ? '' : `background:${ev.color};color:${ev.text}`"
                                                 :title="ev.titre + (ev.type_contenu ? ' [' + ev.type_contenu + ']' : '') + (ev.booster ? ' · Booster' : '') + (ev.urgent ? ' · Urgent' : '') + (isJMoinsUn(ev) ? ' · J−1' : '')"
                                             >
-                                                <span x-show="ev.heure_publication" class="opacity-90" x-text="ev.heure_publication + ' '"></span>
-                                                <span x-show="ev.type_contenu" class="opacity-90" x-text="'[' + ev.type_contenu + '] '"></span>
-                                                <span x-text="ev.titre"></span>
-                                                <span x-show="ev.booster" class="opacity-90"> · Boost</span>
-                                                <span x-show="ev.urgent || isJMoinsUn(ev)" class="opacity-90"> · !</span>
+                                                <span class="block truncate">
+                                                    <span x-show="ev.heure_publication" class="opacity-90" x-text="ev.heure_publication + ' '"></span>
+                                                    <span x-show="ev.type_contenu" class="opacity-90" x-text="'[' + ev.type_contenu + '] '"></span>
+                                                    <span x-text="ev.titre"></span>
+                                                    <span x-show="ev.urgent || isJMoinsUn(ev)" class="opacity-90"> · !</span>
+                                                </span>
+                                                <span x-show="ev.booster" x-cloak class="editorial-boost-icon absolute top-0.5 right-0.5" title="Booster">
+                                                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 10v4h3l5 4V6L7 10H4z"/>
+                                                        <path stroke-linecap="round" d="M16 9.5a3 3 0 010 5"/>
+                                                        <path stroke-linecap="round" d="M18 7a6 6 0 010 10"/>
+                                                    </svg>
+                                                </span>
                                             </button>
                                         </template>
                                         <template x-if="day.moreCount > 0">
@@ -1003,6 +1011,14 @@
         background-color: #dc2626 !important;
         color: #fff !important;
     }
+    @keyframes editorial-boost-blink {
+        0%, 100% { opacity: 1; color: #2563eb; }
+        50% { opacity: 0.2; color: #93c5fd; }
+    }
+    .editorial-boost-icon {
+        color: #2563eb;
+        animation: editorial-boost-blink 0.9s ease-in-out infinite;
+    }
 </style>
 @endsection
 
@@ -1300,15 +1316,7 @@ function editorialCalendar(config) {
         },
 
         eventOccursOnDates(ev) {
-            if (ev.booster) return [ev.date_debut];
-            const dates = [];
-            let d = parseDate(ev.date_debut);
-            const end = parseDate(ev.date_fin || ev.date_debut);
-            while (d <= end) {
-                dates.push(fmt(d));
-                d = addDays(d, 1);
-            }
-            return dates;
+            return [ev.date_debut];
         },
 
         matchesCategoryFilter(ev) {
@@ -1439,13 +1447,7 @@ function editorialCalendar(config) {
         buildDay(date) {
             const dateStr = fmt(date);
             const monthRef = parseDate(this.currentDate);
-            // Boosté : affiché uniquement au jour de début (date_fin = durée du boost, pas une barre multi-jours)
-            const all = this.visibleEvents.filter(e => {
-                if (e.booster) {
-                    return e.date_debut === dateStr;
-                }
-                return e.date_debut <= dateStr && e.date_fin >= dateStr;
-            });
+            const all = this.visibleEvents.filter(e => e.date_debut === dateStr);
             const max = this.maxEventsPerCell;
             return {
                 date: dateStr,

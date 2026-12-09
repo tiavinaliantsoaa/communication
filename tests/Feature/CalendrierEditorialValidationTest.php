@@ -236,24 +236,6 @@ class CalendrierEditorialValidationTest extends TestCase
             ->assertSee('Heure de publication', false);
     }
 
-    public function test_krismasy_ignores_a_reel_upload(): void
-    {
-        Storage::fake('public');
-        $editor = $this->editor(['calendrier_krismasy.create']);
-
-        $this->actingAs($editor)
-            ->post(route('calendrier-krismasy.store'), $this->payload([
-                'titre' => 'Sans reel',
-                'reel' => UploadedFile::fake()->create('story.mp4', 200, 'video/mp4'),
-            ]))
-            ->assertRedirect()
-            ->assertSessionHasNoErrors();
-
-        $event = EditorialEvent::query()->where('titre', 'Sans reel')->firstOrFail();
-        $this->assertSame(EditorialEvent::SERVICE_KRISMASY, $event->service);
-        $this->assertNull($event->reel_path);
-    }
-
     /**
      * @param  list<string>  $keys
      */

@@ -15,8 +15,6 @@ class EditorialEvent extends Model
 
     public const SERVICE_SAAN = 'saan';
 
-    public const SERVICE_KRISMASY = 'krismasy';
-
     public const SERVICES = [
         self::SERVICE_EDITORIAL => [
             'label' => 'Calendrier ESCM',
@@ -31,13 +29,6 @@ class EditorialEvent extends Model
             'route_prefix' => 'calendrier-saan',
             'permission_prefix' => 'calendrier_saan',
             'module' => 'calendrier_saan',
-        ],
-        self::SERVICE_KRISMASY => [
-            'label' => 'Calendrier Krismasy',
-            'subtitle' => 'Planification des contenus et actions Krismasy',
-            'route_prefix' => 'calendrier-krismasy',
-            'permission_prefix' => 'calendrier_krismasy',
-            'module' => 'calendrier_krismasy',
         ],
     ];
 

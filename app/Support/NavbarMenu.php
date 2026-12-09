@@ -30,7 +30,6 @@ class NavbarMenu
             ['key' => 'campagnes', 'label' => 'Campagnes (Boost FB)', 'group' => 'Campagnes', 'permission' => 'campagnes.view', 'routes' => ['campagnes.*']],
             ['key' => 'calendrier_editorial', 'label' => 'Calendrier ESCM', 'group' => 'Campagnes', 'permission' => 'calendrier_editorial.view', 'routes' => ['calendrier-editorial', 'calendrier-editorial.*']],
             ['key' => 'calendrier_saan', 'label' => 'Calendrier SAAN', 'group' => 'Campagnes', 'permission' => 'calendrier_saan.view', 'routes' => ['calendrier-saan', 'calendrier-saan.*']],
-            ['key' => 'calendrier_krismasy', 'label' => 'Calendrier Krismasy', 'group' => 'Campagnes', 'permission' => 'calendrier_krismasy.view', 'routes' => ['calendrier-krismasy', 'calendrier-krismasy.*']],
             ['key' => 'evenements', 'label' => 'Événements', 'group' => 'Campagnes', 'permission' => 'evenements.view', 'routes' => ['evenements.*']],
             ['key' => 'suivi_liens', 'label' => 'Suivi de lien', 'group' => 'Suivi de lien', 'permission' => 'suivi_liens.view', 'routes' => ['suivi-liens.*']],
             ['key' => 'crm', 'label' => 'CRM', 'group' => 'CRM', 'permission' => 'crm.view', 'routes' => ['crm.*']],

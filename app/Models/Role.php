@@ -40,7 +40,6 @@ class Role extends Model
             'campagnes.index' => ['label' => 'Campagnes (Boost FB)', 'permission' => 'campagnes.view'],
             'calendrier-editorial' => ['label' => 'Calendrier ESCM', 'permission' => 'calendrier_editorial.view'],
             'calendrier-saan' => ['label' => 'Calendrier SAAN', 'permission' => 'calendrier_saan.view'],
-            'calendrier-krismasy' => ['label' => 'Calendrier Krismasy', 'permission' => 'calendrier_krismasy.view'],
             'evenements.index' => ['label' => 'Événements', 'permission' => 'evenements.view'],
             'suivi-liens.index' => ['label' => 'Suivi de lien', 'permission' => 'suivi_liens.view'],
             'crm.dashboard' => ['label' => 'CRM — Tableau de bord', 'permission' => 'crm.view'],

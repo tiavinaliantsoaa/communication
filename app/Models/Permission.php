@@ -113,13 +113,6 @@ class Permission extends Model
                 'calendrier_saan.delete' => 'Supprimer',
                 'calendrier_saan.validate' => 'Valider',
             ],
-            'Calendrier Krismasy' => [
-                'calendrier_krismasy.view' => 'Voir',
-                'calendrier_krismasy.create' => 'Créer',
-                'calendrier_krismasy.update' => 'Modifier',
-                'calendrier_krismasy.delete' => 'Supprimer',
-                'calendrier_krismasy.validate' => 'Valider',
-            ],
             'Événements' => [
                 'evenements.view' => 'Voir',
                 'evenements.create' => 'Créer',
