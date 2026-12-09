@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Crm;
 use App\Http\Controllers\Controller;
 use App\Models\CrmCandidate;
 use App\Models\User;
+use App\Support\AnneeUniversitaire;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -13,17 +14,21 @@ class DashboardController extends Controller
     {
         $total = CrmCandidate::count();
         $abandons = CrmCandidate::where('abandon', true)->count();
-        $actifs = max(0, $total - $abandons);
         $nouveauxMois = CrmCandidate::where('created_at', '>=', now()->startOfMonth())->count();
         $inscrits = CrmCandidate::where('abandon', false)->where('statut', 'inscrit')->count();
         $prospects = CrmCandidate::where('abandon', false)->where('statut', 'prospect')->count();
-        $conversion = $actifs > 0 ? round(($inscrits / $actifs) * 100, 1) : 0;
+        $annee = AnneeUniversitaire::current();
+        $anneeActuelle = CrmCandidate::query()->deLAnneeActuelle();
+        $actifsAnnee = max(0, (clone $anneeActuelle)->count() - (clone $anneeActuelle)->where('abandon', true)->count());
+        $inscritsAnnee = (clone $anneeActuelle)->where('abandon', false)->where('statut', 'inscrit')->count();
+        $conversion = $actifsAnnee > 0 ? round(($inscritsAnnee / $actifsAnnee) * 100, 1) : 0;
 
         $kpis = [
             'total' => $total,
             'nouveaux_mois' => $nouveauxMois,
             'inscrits' => $inscrits,
             'conversion' => $conversion,
+            'annee' => $annee,
             'prospects' => $prospects,
             'abandons' => $abandons,
         ];

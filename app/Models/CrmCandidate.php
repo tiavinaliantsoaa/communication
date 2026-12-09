@@ -154,6 +154,26 @@ class CrmCandidate extends Model
         return $digits;
     }
 
+    public function scopeDeLAnneeActuelle(Builder $query): Builder
+    {
+        $annee = \App\Support\AnneeUniversitaire::current();
+        [$debut, $fin] = explode('-', $annee);
+        $precedente = ((int) $debut - 1).'-'.$debut;
+        $suivante = $fin.'-'.((int) $fin + 1);
+
+        return $query->where(function (Builder $query) use ($annee, $debut, $fin, $precedente, $suivante) {
+            $query->where('annee_academique', 'like', '%'.$annee.'%')
+                ->orWhere(function (Builder $query) use ($debut, $precedente) {
+                    $query->where('annee_academique', 'like', '%'.$debut.'%')
+                        ->where('annee_academique', 'not like', '%'.$precedente.'%');
+                })
+                ->orWhere(function (Builder $query) use ($fin, $suivante) {
+                    $query->where('annee_academique', 'like', '%'.$fin.'%')
+                        ->where('annee_academique', 'not like', '%'.$suivante.'%');
+                });
+        });
+    }
+
     public function scopeSearchNameOrPhone(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);
