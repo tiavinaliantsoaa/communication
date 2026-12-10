@@ -42,6 +42,22 @@ class OnlineTestTakeTest extends TestCase
         $this->assertTrue($invitation->ends_at->greaterThan($invitation->started_at));
     }
 
+    public function test_submit_confirmation_stays_inside_the_page(): void
+    {
+        $invitation = $this->makeInvitation();
+        $invitation->update([
+            'statut' => OnlineTestInvitation::STATUT_EN_COURS,
+            'started_at' => now(),
+            'ends_at' => now()->addMinutes(30),
+        ]);
+
+        $this->get(route('online-tests.take.show', $invitation->token))
+            ->assertOk()
+            ->assertSee('Soumettre définitivement vos réponses ?', false)
+            ->assertSee('askSubmit()', false)
+            ->assertDontSee('confirm(', false);
+    }
+
     public function test_suspicious_action_cancels_the_attempt(): void
     {
         $invitation = $this->makeInvitation();

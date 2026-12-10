@@ -120,11 +120,35 @@
             @endforeach
 
             <div class="flex justify-end pb-10">
-                <button type="submit"
+                <button type="button"
                         class="bg-escm-primary hover:bg-escm-primary-dark text-white text-sm font-medium px-6 py-3 rounded-lg"
-                        @click="if (!confirm('Soumettre définitivement vos réponses ?')) { $event.preventDefault(); }">
+                        @click="askSubmit()">
                     Soumettre le test
                 </button>
+            </div>
+
+            <div x-show="confirmOpen"
+                 x-cloak
+                 class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="submit-confirm-title">
+                <div class="absolute inset-0 bg-slate-900/40" @click="cancelSubmit()"></div>
+                <div class="relative w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg" @click.stop>
+                    <h2 id="submit-confirm-title" class="text-base font-semibold text-slate-900">Soumettre le test</h2>
+                    <p class="mt-2 text-sm text-slate-600">Soumettre définitivement vos réponses ?</p>
+                    <div class="mt-6 flex justify-end gap-3">
+                        <button type="button"
+                                class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                                @click="cancelSubmit()">
+                            Annuler
+                        </button>
+                        <button type="submit"
+                                class="rounded-lg bg-escm-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-escm-primary-dark">
+                            Soumettre
+                        </button>
+                    </div>
+                </div>
             </div>
         </form>
     </div>
@@ -146,6 +170,7 @@ function onlineTestSession(cfg) {
         armed: false,
         allowLeave: false,
         leaving: false,
+        confirmOpen: false,
         pollTimer: null,
         tickTimer: null,
         progressPct: 100,
@@ -281,7 +306,17 @@ function onlineTestSession(cfg) {
             window.addEventListener('beforeunload', this.boundBeforeUnload);
         },
 
+        askSubmit() {
+            if (this.leaving || this.allowLeave) return;
+            this.confirmOpen = true;
+        },
+
+        cancelSubmit() {
+            this.confirmOpen = false;
+        },
+
         prepareLeave() {
+            this.confirmOpen = false;
             this.allowLeave = true;
             this.armed = false;
             this.leaving = true;

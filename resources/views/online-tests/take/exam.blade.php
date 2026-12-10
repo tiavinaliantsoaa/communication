@@ -29,7 +29,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('online-tests.take.submit', $invitation->token) }}" id="exam-form" class="mx-auto max-w-3xl px-4 py-8 space-y-5">
+    <form method="POST" action="{{ route('online-tests.take.submit', $invitation->token) }}" id="exam-form" class="mx-auto max-w-3xl px-4 py-8 space-y-5" @submit="prepareLeave()">
         @csrf
         @foreach($invitation->test->questions as $i => $question)
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
@@ -55,10 +55,34 @@
         @endforeach
 
         <div class="flex justify-end pb-10">
-            <button type="submit" class="bg-escm-primary hover:bg-escm-primary-dark text-white text-sm font-medium px-6 py-3 rounded-lg"
-                    onclick="return confirm('Soumettre définitivement vos réponses ?')">
+            <button type="button" class="bg-escm-primary hover:bg-escm-primary-dark text-white text-sm font-medium px-6 py-3 rounded-lg"
+                    @click="askSubmit()">
                 Soumettre le test
             </button>
+        </div>
+
+        <div x-show="confirmOpen"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center p-4"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="submit-confirm-title">
+            <div class="absolute inset-0 bg-slate-900/40" @click="cancelSubmit()"></div>
+            <div class="relative w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg" @click.stop>
+                <h2 id="submit-confirm-title" class="text-base font-semibold text-slate-900">Soumettre le test</h2>
+                <p class="mt-2 text-sm text-slate-600">Soumettre définitivement vos réponses ?</p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button"
+                            class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                            @click="cancelSubmit()">
+                        Annuler
+                    </button>
+                    <button type="submit"
+                            class="rounded-lg bg-escm-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-escm-primary-dark">
+                        Soumettre
+                    </button>
+                </div>
+            </div>
         </div>
     </form>
 </div>
@@ -72,6 +96,7 @@ function onlineTestExam(cfg) {
         initial: cfg.remaining,
         cancelled: false,
         armed: false,
+        confirmOpen: false,
         pollTimer: null,
         tickTimer: null,
         progressPct: 100,
@@ -116,6 +141,21 @@ function onlineTestExam(cfg) {
             window.addEventListener('blur', () => {
                 if (this.armed) trip('tab_change');
             });
+        },
+        askSubmit() {
+            if (this.cancelled) return;
+            this.confirmOpen = true;
+        },
+        cancelSubmit() {
+            this.confirmOpen = false;
+        },
+        prepareLeave() {
+            this.confirmOpen = false;
+            this.cancelled = true;
+            this.armed = false;
+            clearInterval(this.tickTimer);
+            clearInterval(this.pollTimer);
+            window.removeEventListener('beforeunload', this.onBeforeUnload);
         },
         onBeforeUnload(e) {
             if (!this.cancelled) {
@@ -163,10 +203,7 @@ function onlineTestExam(cfg) {
         },
         autoSubmit() {
             if (this.cancelled) return;
-            this.cancelled = true;
-            this.armed = false;
-            clearInterval(this.tickTimer);
-            clearInterval(this.pollTimer);
+            this.prepareLeave();
             document.getElementById('exam-form')?.submit();
         },
     };
