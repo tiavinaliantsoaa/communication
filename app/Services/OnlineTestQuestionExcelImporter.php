@@ -168,10 +168,7 @@ class OnlineTestQuestionExcelImporter
                 $ref = (string) ($attributes['r'] ?? '');
                 $column = preg_replace('/\d+/', '', $ref) ?: '';
                 $index = $column !== '' ? $this->columnIndex($column) : count($values);
-                $type = (string) ($attributes['t'] ?? '');
-                $raw = (string) $cell->children($ns)->v;
-                $value = $type === 's' ? ($shared[(int) $raw] ?? '') : $raw;
-                $values[$index] = $this->nombre($value);
+                $values[$index] = $this->nombre($this->cellValue($cell, $ns, $shared));
             }
             if ($values === []) {
                 continue;
@@ -208,6 +205,24 @@ class OnlineTestQuestionExcelImporter
         }
 
         return $strings;
+    }
+
+    /**
+     * @param  list<string>  $shared
+     */
+    private function cellValue(\SimpleXMLElement $cell, string $ns, array $shared): string
+    {
+        $type = (string) ($cell->attributes()['t'] ?? '');
+
+        if ($type === 'inlineStr') {
+            $inline = $cell->children($ns)->is;
+
+            return $inline === null ? '' : $this->texteXml($inline, $ns);
+        }
+
+        $raw = (string) $cell->children($ns)->v;
+
+        return $type === 's' ? ($shared[(int) $raw] ?? '') : $raw;
     }
 
     private function texteXml(\SimpleXMLElement $node, string $ns): string

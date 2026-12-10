@@ -70,6 +70,25 @@ class OnlineTestExcelImportTest extends TestCase
         $this->assertSame('entre 8 et 12', $cinqOptions->options[4]);
     }
 
+    public function test_inline_string_workbook_imports_the_anglais_questions(): void
+    {
+        [$admin, $test] = $this->testPret('Anglais', 45);
+
+        $this->actingAs($admin)
+            ->post(route('crm.online-tests.questions.import', $test), [
+                'fichier' => $this->fichier(base_path('tests/fixtures/online-tests/test_anglais_escm.xlsx')),
+            ])
+            ->assertRedirect(route('crm.online-tests.questions.index', $test))
+            ->assertSessionHas('success', '50 questions importées.');
+
+        $test->refresh();
+        $this->assertSame(50, $test->questions()->count());
+
+        $premiere = $test->questions()->orderBy('position')->firstOrFail();
+        $this->assertSame('We enjoy ………… to the cinema.', $premiere->enonce);
+        $this->assertSame(['To go', 'Going', 'To going', 'Went'], $premiere->options);
+    }
+
     public function test_a_row_without_two_options_imports_nothing(): void
     {
         [$admin, $test] = $this->testPret();
