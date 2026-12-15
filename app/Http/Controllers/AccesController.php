@@ -27,7 +27,7 @@ class AccesController extends Controller
         AccessService::bootstrap();
 
         $roles = Role::withCount('permissions')->orderByDesc('is_system')->orderBy('name')->get();
-        $users = User::orderBy('name')->get(['id', 'name', 'email', 'role', 'avatar_path']);
+        $users = User::query()->staff()->orderBy('name')->get(['id', 'name', 'email', 'role', 'avatar_path']);
         $permissions = Permission::orderBy('position')->get()->groupBy('group');
 
         return view('acces.index', [
@@ -151,7 +151,9 @@ class AccesController extends Controller
 
         $permissionGroups = Permission::orderBy('position')->get()->groupBy('group');
         $userKeys = $user->permissions()->pluck('key')->all();
-        $roles = Role::with('permissions')->orderBy('name')->get();
+        $roles = Role::with('permissions')->orderBy('name')->get()
+            ->reject(fn (Role $role) => in_array($role->slug, User::ROLES_HORS_STAFF, true) && $role->slug !== $user->role)
+            ->values();
 
         return view('acces.user', [
             'title' => 'Accès — '.$user->name,
@@ -174,6 +176,10 @@ class AccesController extends Controller
         // Prevent locking yourself out of access management
         if ((int) $user->id === (int) $request->user()->id && $data['role'] !== 'super_admin') {
             return back()->with('error', 'Vous ne pouvez pas retirer votre propre rôle Super Admin.');
+        }
+
+        if (in_array($data['role'], User::ROLES_HORS_STAFF, true) && $data['role'] !== $user->role) {
+            return back()->with('error', 'Les rôles parent et étudiant se gèrent depuis la gestion école.');
         }
 
         DB::transaction(function () use ($user, $data) {

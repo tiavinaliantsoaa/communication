@@ -28,6 +28,8 @@ class User extends Authenticatable
         'etudiant' => 'Étudiant',
     ];
 
+    public const ROLES_HORS_STAFF = ['parent', 'etudiant'];
+
     protected $fillable = [
         'name',
         'email',
@@ -56,6 +58,11 @@ class User extends Authenticatable
     public function departement(): BelongsTo
     {
         return $this->belongsTo(Departement::class);
+    }
+
+    public function roleRef(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role_id');
     }
 
     public function enfants(): HasMany
@@ -150,6 +157,17 @@ class User extends Authenticatable
         return true;
     }
 
+    public function scopeStaff(Builder $query): Builder
+    {
+        return $query->whereNotIn('role', self::ROLES_HORS_STAFF)
+            ->where(function (Builder $query) {
+                $query->whereNull('role_id')
+                    ->orWhereNotIn('role_id', function ($roles) {
+                        $roles->select('id')->from('roles')->whereIn('slug', self::ROLES_HORS_STAFF);
+                    });
+            });
+    }
+
     public function scopeInCurrentDepartement(Builder $query): Builder
     {
         $user = auth()->user();
@@ -177,6 +195,11 @@ class User extends Authenticatable
         $db = Role::orderBy('name')->pluck('name', 'slug')->all();
 
         return $db ?: self::ROLES;
+    }
+
+    public static function staffRoleOptions(): array
+    {
+        return array_diff_key(static::roleOptions(), array_flip(self::ROLES_HORS_STAFF));
     }
 
     public function isAdmin(): bool
@@ -379,6 +402,7 @@ class User extends Authenticatable
         }
 
         return static::query()
+            ->staff()
             ->inCurrentDepartement()
             ->get(['id', 'name', 'email', 'avatar_path'])
             ->filter(fn (self $user) => $handles->contains($user->username))
@@ -396,6 +420,15 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        static::saving(function (User $user) {
+            if ($user->role && ($user->isDirty('role') || $user->role_id === null)) {
+                $roleId = Role::query()->where('slug', $user->role)->value('id');
+                if ($roleId) {
+                    $user->role_id = $roleId;
+                }
+            }
+        });
+
         static::creating(function (User $user) {
             if (in_array($user->role, ['etudiant', 'parent', 'enseignant'], true)) {
                 $user->must_change_password = true;

@@ -47,7 +47,7 @@ class CandidateController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $advisors = User::query()->orderBy('name')->get(['id', 'name']);
+        $advisors = User::query()->staff()->orderBy('name')->get(['id', 'name']);
         $programmes = CrmCandidate::query()
             ->where('abandon', $abandonedOnly)
             ->whereNotNull('programme')
@@ -143,7 +143,7 @@ class CandidateController extends Controller
             'docsByType' => $docsByType,
             'interactionTypes' => CrmInteraction::TYPES,
             'taskTypes' => CrmTask::TYPES,
-            'advisors' => User::query()->orderBy('name')->get(['id', 'name']),
+            'advisors' => User::query()->staff()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -508,7 +508,7 @@ class CandidateController extends Controller
             'statuts' => CrmCandidate::STATUTS,
             'sources' => CrmCandidate::SOURCES,
             'genres' => CrmCandidate::GENRES,
-            'advisors' => User::query()->orderBy('name')->get(['id', 'name']),
+            'advisors' => User::query()->staff()->orderBy('name')->get(['id', 'name']),
             'intakes' => CrmIntake::optionsForSelect($candidate?->annee_academique),
             'programmes' => CrmProgramme::optionsForSelect($candidate?->programme),
             'documentTypes' => $documentTypes,

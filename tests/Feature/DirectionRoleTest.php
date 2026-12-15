@@ -40,9 +40,9 @@ class DirectionRoleTest extends TestCase
             ->get(route('users.create'))
             ->assertOk()
             ->assertSee('Direction')
-            ->assertSee('Étudiant')
-            ->assertSee('Parent')
-            ->assertSee('Enseignant');
+            ->assertSee('Enseignant')
+            ->assertDontSee('value="etudiant"', false)
+            ->assertDontSee('value="parent"', false);
 
         $this->actingAs($admin)
             ->get(route('acces.roles.edit', $direction))

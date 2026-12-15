@@ -32,15 +32,6 @@
                     $vueCle = \App\Support\VueCompte::cle();
                     $vueSelection = $vueCle ?: ('departement:'.(int) optional($departementActif)->id);
                     $enseignantsVue = \App\Models\EcoleEnseignant::withoutGlobalScope('departement')->orderBy('nom')->orderBy('prenom')->get();
-                    $etudiantsVue = \App\Models\EcoleEtudiant::withoutGlobalScopes(['departement', 'annee'])
-                        ->whereHas('groupe', function ($query) {
-                            $query->withoutGlobalScope('departement')
-                                ->where('annee_universitaire', \App\Support\AnneeUniversitaire::selected());
-                        })
-                        ->orderBy('nom')
-                        ->orderBy('prenom')
-                        ->get();
-                    $parentsVue = \App\Models\User::query()->where('role', 'parent')->orderBy('name')->get();
                 @endphp
                 <form method="POST" action="{{ route('departement.switch') }}">
                     @csrf
@@ -62,20 +53,6 @@
                                 <option value="enseignant:{{ $enseignant->id }}" @selected($vueSelection === 'enseignant:'.$enseignant->id)>{{ $enseignant->nom_complet }}</option>
                             @empty
                                 <option value="" disabled>Aucun enseignant</option>
-                            @endforelse
-                        </optgroup>
-                        <optgroup label="Étudiants">
-                            @forelse($etudiantsVue as $etudiant)
-                                <option value="etudiant:{{ $etudiant->id }}" @selected($vueSelection === 'etudiant:'.$etudiant->id)>{{ $etudiant->nom_complet }}</option>
-                            @empty
-                                <option value="" disabled>Aucun étudiant</option>
-                            @endforelse
-                        </optgroup>
-                        <optgroup label="Parents">
-                            @forelse($parentsVue as $parent)
-                                <option value="parent:{{ $parent->id }}" @selected($vueSelection === 'parent:'.$parent->id)>{{ $parent->name }}</option>
-                            @empty
-                                <option value="" disabled>Aucun parent</option>
                             @endforelse
                         </optgroup>
                     </select>

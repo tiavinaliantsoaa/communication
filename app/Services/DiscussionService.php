@@ -437,6 +437,7 @@ class DiscussionService
         $exceptIds = array_values(array_filter(array_map('intval', $exceptIds)));
 
         return User::query()
+            ->staff()
             ->where('departement_id', $departementId)
             ->when($exceptIds !== [], fn ($query) => $query->whereNotIn('id', $exceptIds))
             ->orderBy('name')
@@ -464,6 +465,7 @@ class DiscussionService
         }
 
         $people = User::query()
+            ->staff()
             ->where('departement_id', $departementId)
             ->whereIn('id', $ids)
             ->orderBy('name')

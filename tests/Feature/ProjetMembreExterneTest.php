@@ -83,4 +83,52 @@ class ProjetMembreExterneTest extends TestCase
             ->getJson(route('gestion-projet.cartes.show', $carte))
             ->assertNotFound();
     }
+
+    public function test_the_pedagogical_board_lists_staff_only(): void
+    {
+        $pedagogique = Departement::query()->where('slug', 'pedagogique')->firstOrFail();
+        $admin = User::factory()->create([
+            'name' => 'Admin Pedagogique',
+            'role' => 'super_admin',
+            'departement_id' => $pedagogique->id,
+            'password' => 'password',
+        ]);
+        $staff = User::factory()->create([
+            'name' => 'Hery Staff',
+            'role' => 'responsable_communication',
+            'departement_id' => $pedagogique->id,
+            'password' => 'password',
+        ]);
+        $etudiant = User::factory()->create([
+            'name' => 'Aina Etudiant',
+            'role' => 'etudiant',
+            'departement_id' => $pedagogique->id,
+            'password' => 'password',
+        ]);
+        $parent = User::factory()->create([
+            'name' => 'Maman Parent',
+            'role' => 'parent',
+            'departement_id' => $pedagogique->id,
+            'password' => 'password',
+        ]);
+
+        $etudiant->refresh();
+        $parent->refresh();
+        $this->assertNotNull($etudiant->role_id);
+        $this->assertNotNull($parent->role_id);
+        $this->assertNotSame($staff->role_id, $etudiant->role_id);
+
+        $this->actingAs($admin)
+            ->withSession(['departement_actif_id' => $pedagogique->id])
+            ->get(route('gestion-projet.index'))
+            ->assertOk()
+            ->assertSee('Hery Staff')
+            ->assertDontSee('Aina Etudiant')
+            ->assertDontSee('Maman Parent');
+
+        $this->get(route('users.create'))
+            ->assertOk()
+            ->assertDontSee('value="etudiant"', false)
+            ->assertDontSee('value="parent"', false);
+    }
 }

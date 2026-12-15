@@ -27,7 +27,7 @@ class ExportController extends Controller
             'programmes' => $exporter->programmeOptions(),
             'intakes' => $exporter->intakeOptions(),
             'statuts' => CrmCandidate::STATUTS,
-            'advisors' => User::query()->orderBy('name')->get(['id', 'name']),
+            'advisors' => User::query()->staff()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 

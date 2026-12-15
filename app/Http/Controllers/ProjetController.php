@@ -20,6 +20,7 @@ use App\Support\PrivateFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProjetController extends Controller
 {
@@ -49,9 +50,9 @@ class ProjetController extends Controller
             ProjetCarte::mergeShared($listes, $departementId);
         }
         $etiquettes = ProjetEtiquette::orderBy('nom')->get();
-        $users = User::query()->inCurrentDepartement()->orderBy('name')->get(['id', 'name', 'email', 'avatar_path']);
+        $users = User::query()->staff()->inCurrentDepartement()->orderBy('name')->get(['id', 'name', 'email', 'avatar_path']);
         $externalUsers = User::query()
-            ->where('role', '!=', 'parent')
+            ->staff()
             ->whereNotNull('departement_id')
             ->when($departementId, fn ($query) => $query->where('departement_id', '!=', $departementId))
             ->with('departement:id,nom')
@@ -421,6 +422,13 @@ class ProjetController extends Controller
 
         $before = $projet->membres()->allRelatedIds()->map(fn ($id) => (int) $id);
         $after = collect($data['user_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
+        $staffIds = User::query()->staff()->whereIn('id', $after)->pluck('id')->map(fn ($id) => (int) $id);
+        $blocked = $after->diff($staffIds->merge($before)->unique());
+        if ($blocked->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'user_ids' => 'Seuls les comptes staff peuvent être assignés à une tâche.',
+            ]);
+        }
 
         $projet->membres()->sync($after->all());
         $projet->load('membres');

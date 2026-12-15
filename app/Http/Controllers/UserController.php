@@ -18,6 +18,7 @@ class UserController extends Controller
             ? ($request->integer('departement') ?: null)
             : $actor->currentDepartementId();
         $users = User::query()
+            ->staff()
             ->with('departement')
             ->when($departementId, fn ($query) => $query->where('departement_id', $departementId))
             ->when(! $actor->isSuperAdmin(), fn ($query) => $query->where('role', '!=', 'super_admin'))
@@ -26,7 +27,7 @@ class UserController extends Controller
             ->withQueryString();
 
         $departements = Departement::query()
-            ->withCount('users')
+            ->withCount(['users as users_count' => fn ($query) => $query->staff()])
             ->when(! $actor->isSuperAdmin(), fn ($query) => $query->whereKey($actor->currentDepartementId()))
             ->orderBy('nom')
             ->get();
@@ -53,7 +54,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'role' => ['required', Rule::in(array_keys(User::roleOptions()))],
+            'role' => ['required', Rule::in(array_keys(User::staffRoleOptions()))],
             'departement_id' => ['required', 'exists:departements,id'],
         ], [
             'departement_id.required' => 'Assignez un département à cet utilisateur.',
@@ -82,7 +83,7 @@ class UserController extends Controller
     {
         $this->assertCanManage($user);
 
-        return view('users.edit', array_merge(['user' => $user], $this->formLookups()));
+        return view('users.edit', array_merge(['user' => $user], $this->formLookups($user)));
     }
 
     public function update(Request $request, User $user)
@@ -91,7 +92,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'confirmed', Password::defaults()],
-            'role' => ['required', Rule::in(array_keys(User::roleOptions()))],
+            'role' => ['required', Rule::in($this->allowedRoles($user))],
             'departement_id' => ['required', 'exists:departements,id'],
         ], [
             'departement_id.required' => 'Assignez un département à cet utilisateur.',
@@ -151,10 +152,26 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'Utilisateur supprimé avec succès.');
     }
 
-    private function formLookups(): array
+    /**
+     * @return list<string>
+     */
+    private function allowedRoles(?User $user = null): array
+    {
+        $roles = array_keys(User::staffRoleOptions());
+        if ($user && in_array($user->role, User::ROLES_HORS_STAFF, true)) {
+            $roles[] = $user->role;
+        }
+
+        return $roles;
+    }
+
+    private function formLookups(?User $user = null): array
     {
         $actor = auth()->user();
-        $roles = User::roleOptions();
+        $roles = User::staffRoleOptions();
+        if ($user && in_array($user->role, User::ROLES_HORS_STAFF, true)) {
+            $roles[$user->role] = User::roleOptions()[$user->role] ?? $user->role;
+        }
         if (! $actor?->isSuperAdmin()) {
             unset($roles['super_admin']);
         }

@@ -88,11 +88,11 @@ class VueCompteTest extends TestCase
             ->assertOk()
             ->assertSee('Compte enseignant')
             ->assertSee('Enseignants')
-            ->assertSee('Étudiants')
-            ->assertSee('Parents')
             ->assertSee('Lorem Test')
-            ->assertSee('Aina Rabe')
-            ->assertSee('Maman Aina');
+            ->assertDontSee('Étudiants')
+            ->assertDontSee('Parents')
+            ->assertDontSee('Aina Rabe')
+            ->assertDontSee('Maman Aina');
 
         $this->get(route('ecole.compte-enseignant'))
             ->assertOk()
